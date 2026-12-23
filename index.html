@@ -482,7 +482,10 @@
             <div class="card admin-panel-box" style="margin-top:0; margin-bottom:14px;">
                 <h4 style="font-size:0.84rem; margin-bottom:8px; color:var(--navy);">🖼️ Manage Group Slide Photos (Admin)</h4>
                 <div id="admin-photos-list" style="margin-bottom:10px;"></div>
-                <div class="form-group"><input type="url" id="new-photo-url" placeholder="Paste Photo URL or Google Drive Link"></div>
+                <div class="form-group">
+                    <label>ଗ୍ୟାଲେରୀରୁ ଫଟୋ ବାଛନ୍ତୁ (Select Photo):</label>
+                    <input type="file" id="new-photo-file" accept="image/*">
+                </div>
                 <div class="form-group"><input type="text" id="new-photo-caption" placeholder="Photo Caption"></div>
                 <button class="btn btn-sm" onclick="addPhoto()">+ Add Slide Photo</button>
             </div>
@@ -544,7 +547,10 @@
                         <div class="form-group"><input type="text" id="m-new-role" placeholder="Role (e.g. Member / Youth)"></div>
                         <div class="form-group"><input type="text" id="m-new-joined" placeholder="Joined Date (optional)"></div>
                     </div>
-                    <div class="form-group"><input type="url" id="m-new-photo" placeholder="Photo URL or Google Drive Link (optional)"></div>
+                    <div class="form-group">
+                        <label>ମେମ୍ବର୍ ଫଟୋ (Select Photo - Optional):</label>
+                        <input type="file" id="m-new-photo-file" accept="image/*">
+                    </div>
                     <button class="btn btn-sm btn-green" onclick="addMemberProfile()">Save Member</button>
                 </div>
             </div>
@@ -637,15 +643,35 @@
                         </datalist>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <div class="form-group"><input type="number" id="p-new-amount" placeholder="Amount (₹)"></div>
+                        <div class="form-group"><input type="number" id="p-new-amount" placeholder="Amount (₹)" oninput="updatePayQRLink()"></div>
                         <div class="form-group">
-                            <select id="p-new-mode">
+                            <select id="p-new-mode" onchange="togglePayQR()">
                                 <option value="UPI">UPI</option>
                                 <option value="Cash">Cash</option>
                                 <option value="Bank">Bank</option>
                             </select>
                         </div>
                     </div>
+
+                    <!-- Dynamic QR & UPI Box (Shows only for UPI & Bank) -->
+                    <div id="pay-qr-box" style="display:block; background:#fffbeb; border:1.5px solid var(--gold); border-radius:10px; padding:12px; text-align:center; margin-bottom:10px;">
+                        <p style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:4px;">📱 Scan QR or Pay via UPI / Bank</p>
+                        <img id="pay-qr-img" src="" alt="UPI QR Code" style="width:140px; height:140px; object-fit:contain; border:2px solid var(--navy); border-radius:10px; padding:4px; background:white; margin:6px auto; display:block;">
+                        <div style="margin-bottom:8px;">
+                            <span class="upi-pill" style="margin:0; font-size:0.78rem;">UPI ID: <span id="pay-upi-text">khambeswariclub@upi</span></span>
+                        </div>
+                        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                            <a id="pay-upi-app-link" href="#" class="btn btn-sm btn-green">💳 Pay Now (UPI App)</a>
+                            <button type="button" class="btn btn-sm btn-navy" onclick="copyUPI()">📋 Copy UPI</button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Screenshot Upload -->
+                    <div class="form-group">
+                        <label>📸 Payment Screenshot (UPI/Bank ପାଇଁ):</label>
+                        <input type="file" id="p-new-screenshot" accept="image/*">
+                    </div>
+
                     <div class="form-group admin-block-only">
                         <label>Status (Admin Only)</label>
                         <select id="p-new-status">
@@ -770,7 +796,10 @@
                     <div class="form-group"><input type="text" id="edit-address" placeholder="Address"></div>
                     <div class="form-group"><input type="text" id="edit-phone" placeholder="Phone"></div>
                     <div class="form-group"><input type="text" id="edit-upi" placeholder="UPI ID"></div>
-                    <div class="form-group"><input type="url" id="edit-qr" placeholder="Custom QR Image URL or Google Drive Link (optional)"></div>
+                    <div class="form-group">
+                        <label>Custom QR Image (Optional - Select Photo):</label>
+                        <input type="file" id="edit-qr-file" accept="image/*">
+                    </div>
                     <button class="btn btn-navy btn-sm" onclick="saveContact()">Save Details</button>
                 </div>
             </div>
@@ -821,7 +850,10 @@
             <div class="form-group"><label>Mobile Number</label><input type="tel" id="edit-mem-phone" maxlength="10"></div>
             <div class="form-group"><label>Role</label><input type="text" id="edit-mem-role"></div>
             <div class="form-group"><label>Joined Date</label><input type="text" id="edit-mem-joined"></div>
-            <div class="form-group"><label>Photo URL or Google Drive Link</label><input type="url" id="edit-mem-photo"></div>
+            <div class="form-group">
+                <label>Change Photo (Optional):</label>
+                <input type="file" id="edit-mem-photo-file" accept="image/*">
+            </div>
             <div style="display:flex; gap:8px;">
                 <button class="btn btn-green" onclick="saveMemberProfileEdit()">Save Changes</button>
                 <button class="btn btn-navy" onclick="closeEditMemberModal()">Cancel</button>
@@ -861,6 +893,15 @@
                 <button class="btn btn-green" onclick="savePaymentEdit()">Save Changes</button>
                 <button class="btn btn-navy" onclick="closeEditPaymentModal()">Cancel</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Payment Screenshot Viewer Modal -->
+    <div class="modal-overlay" id="screenshot-modal">
+        <div class="modal" style="text-align:center;">
+            <h3>🖼️ Payment Proof / Screenshot</h3>
+            <img id="ss-preview-img" src="" alt="Payment Screenshot" style="width:100%; max-height:420px; object-fit:contain; border:2px solid var(--border); border-radius:10px; margin-bottom:12px; background:#f8fafc;">
+            <button type="button" class="btn btn-navy" onclick="closeScreenshotModal()">Close</button>
         </div>
     </div>
 
@@ -949,9 +990,9 @@
                 { name: "Chandan Sahoo", phone: "9988776655", role: "Youth Member", joined: "2022", photo: "" }
             ],
             payments: [
-                { name: "Subham Mohanty", phone: "9876543210", purpose: "Annual Club Contribution", mode: "UPI", amount: 500, status: "Approved", note: "", date: "22 Dec 2026" },
-                { name: "Bikash Das", phone: "6370728974", purpose: "Annual Club Contribution", mode: "Cash", amount: 500, status: "Pending", note: "", date: "20 Dec 2026" },
-                { name: "Chandan Sahoo", phone: "9988776655", purpose: "Cricket Fund", mode: "UPI", amount: 300, status: "Rejected", note: "Screenshot unclear", date: "18 Dec 2026" }
+                { name: "Subham Mohanty", phone: "9876543210", purpose: "Annual Club Contribution", mode: "UPI", amount: 500, status: "Approved", screenshot: "", note: "", date: "22 Dec 2026" },
+                { name: "Bikash Das", phone: "6370728974", purpose: "Annual Club Contribution", mode: "Cash", amount: 500, status: "Pending", screenshot: "", note: "", date: "20 Dec 2026" },
+                { name: "Chandan Sahoo", phone: "9988776655", purpose: "Cricket Fund", mode: "UPI", amount: 300, status: "Rejected", screenshot: "", note: "Screenshot unclear", date: "18 Dec 2026" }
             ],
             ledger: [
                 { type: "Income", title: "Village Sponsor Donation", amount: 2500, date: "15 Dec 2026" },
@@ -979,18 +1020,40 @@
         let payFilter = "All";
         let activeReceiptIdx = null;
 
-        // Convert Google Drive share links to direct image links
+        // Compress Gallery Photo to Base64 for fast Firebase storage
+        function compressImage(file, maxW = 700, quality = 0.65) {
+            return new Promise((resolve) => {
+                if (!file) return resolve("");
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        let w = img.width, h = img.height;
+                        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Convert Google Drive share links to thumbnail links (if any old URL exists)
         function fixImgUrl(url, fallback) {
             if (!url || !url.trim()) return fallback;
             let clean = url.trim();
+            if (clean.startsWith("data:image")) return clean;
+            let fileId = "";
             const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
-            if (driveMatch && driveMatch[1]) {
-                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w800`;
-            }
             const openIdMatch = clean.match(/[?&]id=([^&]+)/);
-            if (clean.includes("drive.google.com") && openIdMatch && openIdMatch[1]) {
-                return `https://lh3.googleusercontent.com/d/${openIdMatch[1]}=w800`;
-            }
+            if (driveMatch && driveMatch[1]) fileId = driveMatch[1];
+            else if (clean.includes("drive.google.com") && openIdMatch && openIdMatch[1]) fileId = openIdMatch[1];
+            if (fileId) return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
             return clean;
         }
 
@@ -1003,9 +1066,7 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(db)
                 });
-                if (!res.ok) {
-                    throw new Error("Firebase Error: " + res.status);
-                }
+                if (!res.ok) throw new Error("Firebase Error: " + res.status);
             } catch (err) {
                 console.error("Cloud save error:", err);
                 alert("ଡାଟା କ୍ଲାଉଡ୍‌ରେ ସେଭ୍ ହେଲାନି! ଦୟାକରି Firebase Rules ଓ ଇଣ୍ଟରନେଟ୍ ଚେକ୍ କରନ୍ତୁ।");
@@ -1035,6 +1096,46 @@
                 console.log("Offline mode: using cached data");
             }
             render();
+        }
+
+        // Dynamic QR & UPI Box for Payment Submission Form
+        function togglePayQR() {
+            const modeEl = document.getElementById("p-new-mode");
+            const qrBox = document.getElementById("pay-qr-box");
+            if (!modeEl || !qrBox) return;
+            const mode = modeEl.value;
+            qrBox.style.display = (mode === "UPI" || mode === "Bank") ? "block" : "none";
+            if (mode === "UPI" || mode === "Bank") updatePayQRLink();
+        }
+
+        function updatePayQRLink() {
+            const upi = db.contact.upi || "khambeswariclub@upi";
+            const amt = Number(document.getElementById("p-new-amount")?.value) || 0;
+            const amtParam = amt > 0 ? `&am=${amt}` : "";
+            const upiUrl = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("MAA KHAMBESWARI YOUTH CLUB")}${amtParam}&cu=INR`;
+            const autoQr = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+
+            const upiText = document.getElementById("pay-upi-text");
+            const appLink = document.getElementById("pay-upi-app-link");
+            const qrImg = document.getElementById("pay-qr-img");
+
+            if (upiText) upiText.textContent = upi;
+            if (appLink) appLink.href = upiUrl;
+            if (qrImg) {
+                qrImg.src = fixImgUrl(db.contact.qrUrl, autoQr);
+                qrImg.onerror = function() { this.onerror = null; this.src = autoQr; };
+            }
+        }
+
+        // View Payment Screenshot Modal
+        function viewScreenshot(i) {
+            const p = db.payments[i];
+            if (!p || !p.screenshot) return;
+            document.getElementById("ss-preview-img").src = p.screenshot;
+            document.getElementById("screenshot-modal").classList.add("show");
+        }
+        function closeScreenshotModal() {
+            document.getElementById("screenshot-modal").classList.remove("show");
         }
 
         // OTP Login
@@ -1087,20 +1188,21 @@
         }
         function logoutUser() { currentUser = null; sessionStorage.removeItem("mkycUser"); render(); }
 
-        // Members CRUD
-        function addMemberProfile() {
+        // Members CRUD (Direct Photo Picker)
+        async function addMemberProfile() {
             const name = document.getElementById("m-new-name").value.trim();
             const phone = document.getElementById("m-new-phone").value.trim();
             const role = document.getElementById("m-new-role").value.trim() || "Member";
             const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
-            const photo = document.getElementById("m-new-photo").value.trim();
+            const file = document.getElementById("m-new-photo-file").files[0];
             if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
+            const photo = file ? await compressImage(file, 300, 0.7) : "";
             db.memberDirectory.push({ name, phone, role, joined, photo });
             document.getElementById("m-new-name").value = "";
             document.getElementById("m-new-phone").value = "";
             document.getElementById("m-new-role").value = "";
             document.getElementById("m-new-joined").value = "";
-            document.getElementById("m-new-photo").value = "";
+            document.getElementById("m-new-photo-file").value = "";
             saveDB();
         }
         function openEditMemberModal(i) {
@@ -1110,27 +1212,29 @@
             document.getElementById("edit-mem-phone").value = m.phone;
             document.getElementById("edit-mem-role").value = m.role || "Member";
             document.getElementById("edit-mem-joined").value = m.joined || "";
-            document.getElementById("edit-mem-photo").value = m.photo || "";
+            document.getElementById("edit-mem-photo-file").value = "";
             document.getElementById("edit-member-modal").classList.add("show");
         }
         function closeEditMemberModal() { document.getElementById("edit-member-modal").classList.remove("show"); }
-        function saveMemberProfileEdit() {
+        async function saveMemberProfileEdit() {
             const i = Number(document.getElementById("edit-mem-idx").value);
             const name = document.getElementById("edit-mem-name").value.trim();
             const phone = document.getElementById("edit-mem-phone").value.trim();
             if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid name and 10-digit phone.");
+            const file = document.getElementById("edit-mem-photo-file").files[0];
+            const photo = file ? await compressImage(file, 300, 0.7) : (db.memberDirectory[i].photo || "");
             db.memberDirectory[i] = {
                 name, phone,
                 role: document.getElementById("edit-mem-role").value.trim() || "Member",
                 joined: document.getElementById("edit-mem-joined").value.trim(),
-                photo: document.getElementById("edit-mem-photo").value.trim()
+                photo
             };
             closeEditMemberModal();
             saveDB();
         }
         function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); } }
 
-        // Payments CRUD & Approvals
+        // Payments CRUD & Approvals (with Screenshot upload)
         function fillMemberFromSelect() {
             const val = document.getElementById("p-select-member").value;
             if (!val) return;
@@ -1140,22 +1244,28 @@
                 document.getElementById("p-new-phone").value = m.phone;
             }
         }
-        function addPaymentEntry() {
+        async function addPaymentEntry() {
             const isAdmin = currentUser && currentUser.role === "admin";
             const name = document.getElementById("p-new-name").value.trim();
             const phone = document.getElementById("p-new-phone").value.trim();
             const purpose = document.getElementById("p-new-purpose").value.trim() || "Annual Club Contribution";
             const amount = Number(document.getElementById("p-new-amount").value) || 0;
             const mode = document.getElementById("p-new-mode").value;
-            // Members can ONLY submit as Pending; Admin can choose status
             const status = isAdmin ? document.getElementById("p-new-status").value : "Pending";
+            const ssFile = document.getElementById("p-new-screenshot").files[0];
+
             if (!name || !/^\d{10}$/.test(phone) || amount <= 0) return alert("Enter valid Member Name, 10-digit Mobile, and Amount.");
-            db.payments.unshift({ name, phone, purpose, mode, amount, status, note: "", date: new Date().toLocaleDateString("en-IN") });
+            const screenshot = ssFile ? await compressImage(ssFile, 600, 0.65) : "";
+            db.payments.unshift({
+                name, phone, purpose, mode, amount, status, screenshot,
+                note: "", date: new Date().toLocaleDateString("en-IN")
+            });
             document.getElementById("p-new-purpose").value = "";
             document.getElementById("p-new-amount").value = "";
+            document.getElementById("p-new-screenshot").value = "";
             saveDB();
             if (!isAdmin) {
-                alert("ଆପଣଙ୍କର ପେମେଣ୍ଟ ସବମିଟ୍ ହୋଇଗଲା (Pending)! Admin ଯାଞ୍ଚ କରି Approve କରିବେ।");
+                alert("ଆପଣଙ୍କର ପେମେଣ୍ଟ ଓ ସ୍କ୍ରିନସଟ୍ ସବମିଟ୍ ହୋଇଗଲା (Pending)! Admin ଯାଞ୍ଚ କରି Approve କରିବେ।");
             }
         }
         function setPayFilter(status) {
@@ -1356,7 +1466,6 @@
             document.getElementById("edit-address").value = db.contact.address;
             document.getElementById("edit-phone").value = db.contact.phone;
             document.getElementById("edit-upi").value = upi;
-            document.getElementById("edit-qr").value = db.contact.qrUrl || "";
 
             renderSlider();
 
@@ -1467,6 +1576,7 @@
                             </div>
                             ${p.note ? `<div class="reject-note">Note: ${p.note}</div>` : ""}
                             <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
+                                ${p.screenshot ? `<button class="btn btn-sm btn-gold" onclick="viewScreenshot(${p.idx})">🖼️ Proof</button>` : ""}
                                 <button class="btn btn-sm btn-navy" onclick="openReceipt(${p.idx})">🧾 PDF</button>
                                 <button class="btn btn-sm btn-green" onclick="shareReceiptWA(${p.idx})">💬 WA</button>
                                 <button class="btn btn-sm btn-green admin-only" onclick="approvePayment(${p.idx})">Approve</button>
@@ -1498,7 +1608,7 @@
 
             document.getElementById("admin-photos-list").innerHTML = db.photos.map((ph, i) => `
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:4px 0;border-bottom:1px solid #e2e8f0;">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">${ph.caption || ph.url}</span>
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">${ph.caption || "Slide Photo"}</span>
                     <button class="btn btn-sm btn-danger" onclick="delPhoto(${i})">Delete</button>
                 </div>
             `).join("");
@@ -1529,6 +1639,8 @@
             const btn = document.getElementById("header-auth-btn");
             btn.textContent = currentUser ? "Logout" : "Login (OTP)";
             btn.onclick = currentUser ? logoutUser : openLoginModal;
+
+            togglePayQR();
         }
 
         function goTab(id, idx) {
@@ -1539,20 +1651,27 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        function addPhoto() {
-            const url = document.getElementById("new-photo-url").value.trim();
+        async function addPhoto() {
+            const file = document.getElementById("new-photo-file").files[0];
             const caption = document.getElementById("new-photo-caption").value.trim();
-            if (!url) return alert("Enter image URL");
-            db.photos.push({ url, caption: caption || "Club Group Photo" });
-            document.getElementById("new-photo-url").value = ""; document.getElementById("new-photo-caption").value = "";
-            currentSlide = db.photos.length - 1; saveDB();
+            if (!file) return alert("ଦୟାକରି ଗୋଟିଏ ଫଟୋ ସିଲେକ୍ଟ କରନ୍ତୁ!");
+            const base64 = await compressImage(file, 800, 0.7);
+            db.photos.push({ url: base64, caption: caption || "Club Group Photo" });
+            document.getElementById("new-photo-file").value = "";
+            document.getElementById("new-photo-caption").value = "";
+            currentSlide = db.photos.length - 1;
+            saveDB();
         }
         function delPhoto(i) { db.photos.splice(i, 1); currentSlide = 0; saveDB(); }
-        function saveContact() {
+        async function saveContact() {
             db.contact.address = document.getElementById("edit-address").value;
             db.contact.phone = document.getElementById("edit-phone").value;
             db.contact.upi = document.getElementById("edit-upi").value.trim();
-            db.contact.qrUrl = document.getElementById("edit-qr").value.trim();
+            const qrFile = document.getElementById("edit-qr-file").files[0];
+            if (qrFile) {
+                db.contact.qrUrl = await compressImage(qrFile, 400, 0.75);
+                document.getElementById("edit-qr-file").value = "";
+            }
             saveDB(); alert("Contact & QR updated!");
         }
         function addNotice() {
