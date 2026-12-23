@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MKYC Sakeni">
+    <link rel="manifest" href="manifest.json">
+    <title>MAA KHAMBESWARI YOUTH CLUB - Sakeni Official</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f172a;
+            --navy-deep: #091022;
+            --saffron: #ea580c;
+            --saffron-dark: #c2410c;
+            --saffron-soft: #fff7ed;
+            --gold: #d97706;
+            --gold-light: #fcd34d;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warn: #d97706;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 86px; }
+
+        /* Screen / Logo Animation (Always shows on open) */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #2e1065 0%, var(--navy) 55%, var(--saffron-dark) 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .splash-logo {
+            width: 132px; height: 132px; border-radius: 50%; object-fit: contain;
+            background: white; border: 4px solid var(--gold-light);
+            box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.75);
+            animation: logoZoom 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+                       logoPulse 1.5s infinite 0.9s;
+        }
+        .splash-title {
+            margin-top: 18px; font-size: 1.2rem; font-weight: 800; letter-spacing: 0.8px;
+            text-align: center; padding: 0 16px; opacity: 0; transform: translateY(15px);
+            animation: textFadeUp 0.7s ease 0.4s forwards;
+        }
+        .splash-sub {
+            margin-top: 6px; font-size: 0.82rem; color: var(--gold-light); font-weight: 600;
+            opacity: 0; animation: textFadeUp 0.7s ease 0.65s forwards;
+        }
+        @keyframes logoZoom { 0% { transform: scale(0.2) rotate(-180deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes logoPulse { 0% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.75); } 70% { box-shadow: 0 0 0 24px rgba(252, 211, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0); } }
+        @keyframes textFadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--navy); color: white; padding: 10px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.22);
+        }
+        .top-bar-left { display: flex; align-items: center; gap: 9px; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.3px; }
+        .mini-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: contain; border: 2px solid var(--gold-light); background: white; }
+        .auth-btn {
+            background: linear-gradient(135deg, var(--saffron), var(--gold));
+            color: white; border: none; padding: 6px 13px; border-radius: 8px;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer;
+        }
+
+        /* Community Heritage Hero Header */
+        .hero-header {
+            background: linear-gradient(160deg, var(--saffron) 0%, #9a3412 32%, var(--navy) 78%, var(--navy-deep) 100%);
+            color: white; text-align: center; padding: 26px 16px 30px;
+            border-radius: 0 0 24px 24px;
+            border-bottom: 3px solid var(--gold);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+        }
+        .hero-header .big-logo {
+            width: 92px; height: 92px; margin: 0 auto 12px; border-radius: 50%;
+            object-fit: contain; background: white; display: block;
+            border: 3px solid var(--gold-light); box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+        }
+        .hero-header h1 { font-size: 1.48rem; font-weight: 800; letter-spacing: 0.5px; line-height: 1.25; text-transform: uppercase; }
+        .hero-header p { font-size: 0.84rem; opacity: 0.94; margin-top: 6px; color: #ffedd5; }
+        .reg-badge {
+            display: inline-block; background: rgba(252, 211, 77, 0.16);
+            border: 1px solid var(--gold-light); color: var(--gold-light);
+            padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; margin-top: 8px; font-weight: 700;
+        }
+
+        .container { max-width: 960px; margin: 14px auto 20px; padding: 0 14px; }
+        .section { display: none; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Auto Slider */
+        .slider-card {
+            background: var(--surface); border-radius: 14px; overflow: hidden;
+            margin-bottom: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border: 1px solid #cbd5e1; position: relative;
+        }
+        .slider-track { display: flex; transition: transform 0.6s ease-in-out; width: 100%; }
+        .slide { min-width: 100%; height: 260px; position: relative; background: var(--navy); }
+        .slide img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--navy); }
+        .slide-caption {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(15, 23, 42, 0.9));
+            color: white; padding: 20px 14px 10px; font-size: 0.88rem; font-weight: 600;
+        }
+        .slider-dots { position: absolute; bottom: 10px; right: 12px; display: flex; gap: 6px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.45); cursor: pointer; }
+        .dot.active { background: var(--gold-light); width: 18px; border-radius: 4px; }
+
+        /* Heritage Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+        .stat-card {
+            border-radius: 14px; padding: 13px 8px; text-align: center;
+            color: white; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+        }
+        .stat-card.saffron { background: linear-gradient(135deg, var(--saffron), var(--saffron-dark)); }
+        .stat-card.navy { background: linear-gradient(135deg, #1e293b, var(--navy)); border: 1px solid var(--gold); }
+        .stat-card.purple { background: linear-gradient(135deg, #4c1d95, #1e1b4b); }
+        .stat-card .stat-val { font-size: 1.15rem; font-weight: 800; }
+        .stat-card .stat-label { font-size: 0.67rem; opacity: 0.9; font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+        /* Cards */
+        .card {
+            background: var(--surface); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); border: 1px solid var(--border);
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--saffron-soft);
+        }
+        .card h2 { font-size: 1.02rem; font-weight: 800; color: var(--navy); }
+
+        .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .quick-btn {
+            background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px;
+            padding: 11px 6px; text-align: center; cursor: pointer;
+        }
+        .quick-btn .icon { font-size: 1.35rem; display: block; margin-bottom: 4px; }
+        .quick-btn span { font-size: 0.7rem; font-weight: 700; color: var(--navy); }
+
+        .item-box {
+            padding: 11px 0; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+        }
+        .item-box:last-child { border-bottom: none; padding-bottom: 0; }
+        .item-content { flex: 1; }
+
+        .badge {
+            display: inline-block; background: var(--saffron-soft); color: var(--saffron-dark);
+            border: 1px solid #fed7aa; font-size: 0.65rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 4px; margin-bottom: 4px; text-transform: uppercase;
+        }
+        .badge-approved, .badge-income { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .badge-pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .badge-rejected, .badge-expense { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+        /* Day-wise Payment Summary & Unpaid Tracker */
+        .day-summary-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+            padding: 10px; margin-bottom: 12px; text-align: center;
+        }
+        .day-sum-val { font-size: 1rem; font-weight: 800; color: var(--navy); }
+        .day-sum-lbl { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+        .unpaid-box {
+            background: #fef2f2; border: 1px dashed #fca5a5; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 12px;
+        }
+        .unpaid-title { font-size: 0.78rem; font-weight: 800; color: #991b1b; margin-bottom: 6px; }
+        .unpaid-chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: white; border: 1px solid #fecaca; color: #991b1b;
+            font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 16px;
+            margin: 2px;
+        }
+
+        /* Search & Filter */
+        .search-input {
+            width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1;
+            border-radius: 10px; font-size: 0.88rem; margin-bottom: 10px; outline: none;
+        }
+        .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .filter-pill {
+            padding: 5px 11px; border-radius: 20px; border: 1px solid #cbd5e1;
+            background: white; color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;
+        }
+        .filter-pill.active { background: var(--navy); color: var(--gold-light); border-color: var(--navy); }
+
+        /* Grids for Members & Payments */
+        .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .dir-card {
+            background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+            padding: 13px; display: flex; align-items: flex-start; gap: 11px;
+        }
+        .dir-photo {
+            width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--gold); flex-shrink: 0; background: #e2e8f0;
+        }
+        .dir-info { flex: 1; min-width: 0; }
+        .dir-name { font-size: 0.94rem; font-weight: 700; color: var(--navy); }
+        .dir-meta { font-size: 0.75rem; color: var(--muted); margin: 2px 0; }
+        .dir-pay-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+        .dir-amt { font-size: 0.92rem; font-weight: 800; color: var(--navy); }
+        .reject-note { font-size: 0.72rem; color: var(--danger); margin-top: 4px; font-weight: 600; }
+
+        .lock-box { text-align: center; padding: 36px 20px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; }
+        .lock-box .lock-icon { font-size: 2.2rem; margin-bottom: 8px; display: block; }
+        .lock-box h3 { color: var(--navy); font-size: 1.05rem; margin-bottom: 6px; }
+        .lock-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+
+        /* Ledger Summary */
+        .ledger-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .ledger-box { border-radius: 10px; padding: 10px 8px; text-align: center; border: 1px solid var(--border); }
+        .ledger-box.inc { background: #f0fdf4; border-color: #86efac; color: #166534; }
+        .ledger-box.exp { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .ledger-box.bal { background: var(--navy); color: var(--gold-light); border-color: var(--gold); }
+        .ledger-box .l-val { font-size: 1rem; font-weight: 800; }
+        .ledger-box .l-lbl { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+
+        /* QR Donation Box */
+        .qr-card {
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+            border: 2px solid var(--gold); border-radius: 14px; padding: 16px; text-align: center;
+        }
+        .qr-img {
+            width: 190px; height: 190px; object-fit: contain; margin: 10px auto;
+            display: block; border: 3px solid var(--navy); border-radius: 12px; padding: 6px; background: white;
+        }
+        .upi-pill {
+            display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1;
+            padding: 6px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        /* Committee */
+        .member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+        .member-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+        .member-avatar {
+            width: 42px; height: 42px; border-radius: 50%; background: var(--navy);
+            color: var(--gold-light); font-weight: 800; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 6px; font-size: 0.95rem; border: 2px solid var(--gold);
+        }
+        .member-card h4 { font-size: 0.72rem; color: var(--saffron-dark); text-transform: uppercase; margin-bottom: 2px; }
+        .member-card .m-name { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+        .member-card .m-phone { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+        /* Forms & Buttons */
+        .form-group { margin-bottom: 9px; }
+        .form-group label { display: block; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; color: #334155; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 0.88rem; outline: none; background: white;
+        }
+        .btn {
+            background: var(--saffron); color: white; border: none; padding: 10px 14px;
+            border-radius: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer; width: 100%;
+            text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .btn-navy { background: var(--navy); }
+        .btn-gold { background: var(--gold); }
+        .btn-green { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-sm { padding: 5px 9px; font-size: 0.71rem; width: auto; border-radius: 6px; }
+
+        /* Status Bars & Admin Panels */
+        .status-bar {
+            display: none; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px;
+            justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700;
+        }
+        .admin-bar { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .member-bar { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+        .admin-only { display: none; }
+        .admin-block-only { display: none; }
+        .admin-panel-box {
+            display: none; background: #fff7ed; border: 1px dashed var(--saffron);
+            padding: 12px; border-radius: 10px; margin-top: 12px;
+        }
+        body.is-admin .admin-bar { display: flex; }
+        body.is-admin .admin-only { display: inline-flex; }
+        body.is-admin .admin-block-only { display: block; }
+        body.is-admin .admin-panel-box { display: block; }
+        body.is-member .member-bar { display: flex; }
+
+        /* Modals */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+            z-index: 2000; justify-content: center; align-items: center; padding: 14px; overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal { background: white; border-radius: 14px; padding: 18px; width: 100%; max-width: 400px; box-shadow: 0 20px 35px rgba(0,0,0,0.28); }
+        .modal h3 { color: var(--navy); margin-bottom: 12px; font-size: 1.08rem; text-align: center; }
+        .role-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
+        .role-tab { flex: 1; padding: 8px; border: none; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
+        .role-tab.active { background: white; color: var(--saffron-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .otp-alert {
+            background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+            padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px;
+            text-align: center; font-weight: 600; display: none;
+        }
+
+        /* Premium Official PDF Payment Receipt */
+        .receipt-paper {
+            position: relative; overflow: hidden;
+            border: 3px solid var(--navy); border-radius: 10px; padding: 18px 16px;
+            background: #ffffff; margin-bottom: 12px;
+        }
+        .receipt-paper::before {
+            content: ""; position: absolute; inset: 0;
+            border: 1.5px solid var(--gold); margin: 4px; border-radius: 6px; pointer-events: none;
+        }
+        .rec-watermark {
+            position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%);
+            width: 170px; height: 170px; object-fit: contain; border-radius: 50%;
+            opacity: 0.07; pointer-events: none;
+        }
+        .receipt-content { position: relative; z-index: 2; }
+        .receipt-head {
+            display: flex; align-items: center; gap: 10px;
+            border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 10px;
+        }
+        .receipt-head img { width: 52px; height: 52px; border-radius: 50%; object-fit: contain; border: 2px solid var(--gold); background: white; }
+        .receipt-head-text h4 { color: var(--navy); font-size: 0.94rem; font-weight: 800; line-height: 1.2; }
+        .receipt-head-text p { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+        .rec-official-tag {
+            display: inline-block; background: var(--saffron); color: white;
+            font-size: 0.62rem; font-weight: 800; padding: 2px 8px; border-radius: 4px;
+            margin-top: 3px; letter-spacing: 0.5px;
+        }
+        .receipt-row {
+            display: flex; justify-content: space-between; font-size: 0.8rem;
+            padding: 5px 0; border-bottom: 1px dashed #cbd5e1;
+        }
+        .receipt-row strong { color: var(--navy); text-align: right; }
+        .receipt-total-box {
+            margin-top: 10px; background: #fffbeb; border: 1.5px solid var(--gold);
+            border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .receipt-total-box span { font-size: 0.82rem; font-weight: 700; color: var(--navy); }
+        .receipt-total-box strong { font-size: 1.15rem; font-weight: 800; color: var(--saffron-dark); }
+        .receipt-sign-row {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-top: 22px; font-size: 0.68rem; color: var(--muted);
+        }
+        .sign-line { border-top: 1px solid var(--navy); padding-top: 4px; width: 115px; text-align: center; font-weight: 700; color: var(--navy); }
+        .receipt-foot { text-align: center; font-size: 0.66rem; color: var(--muted); margin-top: 12px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+
+        /* Print Table */
+        #print-list-area { display: none; }
+        .print-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.82rem; }
+        .print-table th, .print-table td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+        .print-table th { background: #f1f5f9; }
+
+        /* Bottom App Navigation (Mobile) */
+        .app-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy);
+            display: flex; justify-content: space-around; padding: 8px 0 6px;
+            border-top: 2px solid var(--gold); z-index: 1000;
+            box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.25);
+        }
+        .nav-item {
+            text-align: center; color: #cbd5e1; font-size: 0.64rem;
+            font-weight: 600; cursor: pointer; border: none; background: none; flex: 1;
+        }
+        .nav-item.active { color: var(--gold-light); }
+        .nav-item span { display: block; font-size: 1.12rem; margin-bottom: 2px; }
+
+        /* Desktop / Website Version */
+        @media (min-width: 768px) {
+            body { padding-bottom: 40px; }
+            .container { max-width: 1120px; padding: 0 24px; }
+            .hero-header { padding: 36px 24px 40px; border-radius: 0; }
+            .hero-header h1 { font-size: 2rem; }
+            .slide { height: 340px; }
+
+            /* Move nav bar to top sticky website menu on desktop */
+            .app-nav {
+                position: sticky;
+                top: 56px;
+                bottom: auto;
+                justify-content: center;
+                gap: 24px;
+                padding: 10px 20px;
+                border-top: none;
+                border-bottom: 2px solid var(--gold);
+            }
+            .nav-item {
+                flex: 0 0 auto;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                font-size: 0.88rem;
+                padding: 4px 10px;
+            }
+            .nav-item span { margin-bottom: 0; font-size: 1rem; }
+
+            .dir-grid { grid-template-columns: repeat(3, 1fr); }
+            .member-grid { grid-template-columns: repeat(4, 1fr); }
+            .stat-card .stat-val { font-size: 1.45rem; }
+        }
+
+        /* Print Modes */
+        @media print {
+            body { background: white; padding: 0; }
+            .top-bar, .app-nav, .container, .hero-header, .no-print, #splash-screen { display: none !important; }
+            body.printing-receipt #receipt-modal { display: block !important; position: static; background: white; padding: 0; }
+            body.printing-receipt #receipt-modal .modal { box-shadow: none; max-width: 100%; padding: 0; }
+            body.printing-list #print-list-area { display: block !important; padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Open Logo Animation (Splash Screen) -->
+    <div id="splash-screen">
+        <img src="photo.png" alt="MKYC Logo" class="splash-logo">
+        <div class="splash-title">MAA KHAMBESWARI YOUTH CLUB</div>
+        <div class="splash-sub">SAKENI • Unity • Service • Youth Empowerment</div>
+    </div>
+
+    <!-- Top Sticky Header -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <img src="photo.png" alt="MKYC" class="mini-logo">
+            <span>MKYC Sakeni</span>
+        </div>
+        <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login (OTP)</button>
+    </div>
+
+    <!-- Navigation Bar (Bottom on Mobile, Sticky Top on Desktop Website) -->
+    <nav class="app-nav">
+        <button class="nav-item active" onclick="goTab('home', 0)"><span>🏠</span>Home</button>
+        <button class="nav-item" onclick="goTab('members-sec', 1)"><span>👥</span>Members</button>
+        <button class="nav-item" onclick="goTab('payments-sec', 2)"><span>🧾</span>Payments</button>
+        <button class="nav-item" onclick="goTab('ledger', 3)"><span>📊</span>Hisab</button>
+        <button class="nav-item" onclick="goTab('events', 4)"><span>📅</span>Events</button>
+        <button class="nav-item" onclick="goTab('contact', 5)"><span>💳</span>Donate</button>
+    </nav>
+
+    <!-- 1. HOME SECTION -->
+    <div id="home" class="section active">
+        <div class="hero-header">
+            <img src="photo.png" alt="MAA KHAMBESWARI YOUTH CLUB" class="big-logo">
+            <h1>MAA KHAMBESWARI YOUTH CLUB</h1>
+            <p>Sakeni • Unity • Service • Youth Empowerment | Odisha</p>
+            <span class="reg-badge">★ Est. 2018 • Official Youth Portal</span>
+        </div>
+
+        <div class="container">
+            <div class="status-bar admin-bar">
+                <span>✅ Admin Mode (<span id="admin-phone-label"></span>)</span>
+                <button class="btn btn-sm btn-danger" onclick="logoutUser()">Logout</button>
+            </div>
+            <div class="status-bar member-bar">
+                <span>👤 Member (<span id="member-phone-label"></span>)</span>
+                <button class="btn btn-sm btn-navy" onclick="logoutUser()">Logout</button>
+            </div>
+
+            <div class="slider-card">
+                <div class="slider-track" id="slider-track"></div>
+                <div class="slider-dots" id="slider-dots"></div>
+            </div>
+
+            <div class="card admin-panel-box" style="margin-top:0; margin-bottom:14px;">
+                <h4 style="font-size:0.84rem; margin-bottom:8px; color:var(--navy);">🖼️ Manage Group Slide Photos (Admin)</h4>
+                <div id="admin-photos-list" style="margin-bottom:10px;"></div>
+                <div class="form-group"><input type="url" id="new-photo-url" placeholder="Paste Photo URL or Google Drive Link"></div>
+                <div class="form-group"><input type="text" id="new-photo-caption" placeholder="Photo Caption"></div>
+                <button class="btn btn-sm" onclick="addPhoto()">+ Add Slide Photo</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card saffron"><div class="stat-val" id="disp-members-count">0</div><div class="stat-label">Members</div></div>
+                <div class="stat-card navy"><div class="stat-val" id="disp-balance">₹0</div><div class="stat-label">Net Balance</div></div>
+                <div class="stat-card purple"><div class="stat-val" id="disp-events-count">0</div><div class="stat-label">Events</div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>⚡ Quick Actions</h2></div>
+                <div class="quick-grid">
+                    <div class="quick-btn" onclick="goTab('members-sec', 1)"><span class="icon">👥</span><span>Members</span></div>
+                    <div class="quick-btn" onclick="goTab('payments-sec', 2)"><span class="icon">🧾</span><span>Payments</span></div>
+                    <div class="quick-btn" onclick="goTab('ledger', 3)"><span class="icon">📊</span><span>Hisab</span></div>
+                    <div class="quick-btn" onclick="goTab('contact', 5)"><span class="icon">💳</span><span>Donate</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>📢 Notice Board</h2></div>
+                <div id="notices-list"></div>
+                <div class="admin-panel-box">
+                    <div class="form-group"><input type="text" id="new-notice-badge" placeholder="Label (e.g. NEW / URGENT)"></div>
+                    <div class="form-group"><textarea id="new-notice-text" rows="2" placeholder="Write notice..."></textarea></div>
+                    <button class="btn btn-sm" onclick="addNotice()">+ Post Notice</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SEPARATE MEMBERS SECTION -->
+    <div id="members-sec" class="section">
+        <div class="container">
+            <div class="card lock-wrapper-members">
+                <div class="lock-box">
+                    <span class="lock-icon">🔒</span>
+                    <h3>Registered Members & Admin Only</h3>
+                    <p>Login with registered mobile OTP to view the complete club members directory.</p>
+                    <button class="btn btn-sm" onclick="openLoginModal()">Login with Mobile OTP</button>
+                </div>
+            </div>
+
+            <div class="card unlocked-wrapper-members" style="display:none;">
+                <div class="card-header">
+                    <h2>👥 Club Members Directory</h2>
+                    <span style="font-size:0.8rem; color:var(--muted);">Total: <strong id="mem-dir-count">0</strong></span>
+                </div>
+
+                <input type="text" id="mem-search" class="search-input" placeholder="🔍 Search member by name, phone, or role..." oninput="render()">
+                <div class="dir-grid" id="members-dir-list"></div>
+
+                <div class="admin-panel-box">
+                    <h4 style="font-size:0.85rem; margin-bottom:8px; color:var(--navy);">+ Register New Club Member (Admin)</h4>
+                    <div class="form-group"><input type="text" id="m-new-name" placeholder="Member Full Name"></div>
+                    <div class="form-group"><input type="tel" id="m-new-phone" maxlength="10" placeholder="10-Digit Mobile Number"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group"><input type="text" id="m-new-role" placeholder="Role (e.g. Member / Youth)"></div>
+                        <div class="form-group"><input type="text" id="m-new-joined" placeholder="Joined Date (optional)"></div>
+                    </div>
+                    <div class="form-group"><input type="url" id="m-new-photo" placeholder="Photo URL or Google Drive Link (optional)"></div>
+                    <button class="btn btn-sm btn-green" onclick="addMemberProfile()">Save Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SEPARATE PAYMENTS SECTION -->
+    <div id="payments-sec" class="section">
+        <div class="container">
+            <div class="card lock-wrapper-payments">
+                <div class="lock-box">
+                    <span class="lock-icon">🔒</span>
+                    <h3>Registered Members & Admin Only</h3>
+                    <p>Login with registered mobile OTP to view payments, submit payment, share on WhatsApp, and download PDF receipts.</p>
+                    <button class="btn btn-sm" onclick="openLoginModal()">Login with Mobile OTP</button>
+                </div>
+            </div>
+
+            <div class="card unlocked-wrapper-payments" style="display:none;">
+                <div class="card-header">
+                    <h2>🧾 Payments & Approvals</h2>
+                    <button class="btn btn-sm btn-navy no-print" onclick="printFullList()">🖨️ Print List</button>
+                </div>
+
+                <!-- Day / Festival Selector -->
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label>📅 ପଇସା ଆଦାୟ ଦିବସ (Filter by Day/Event):</label>
+                    <select id="pay-day-filter" onchange="render()">
+                        <option value="All">All Collections</option>
+                    </select>
+                </div>
+
+                <!-- Summary for Selected Day -->
+                <div class="day-summary-bar">
+                    <div>
+                        <div class="day-sum-val" id="pay-total-approved" style="color:var(--success);">₹0</div>
+                        <div class="day-sum-lbl">Collected (ଆଦାୟ)</div>
+                    </div>
+                    <div>
+                        <div class="day-sum-val" id="pay-paid-count" style="color:var(--navy);">0</div>
+                        <div class="day-sum-lbl">Paid Members</div>
+                    </div>
+                    <div>
+                        <div class="day-sum-val" id="pay-unpaid-count" style="color:var(--danger);">0</div>
+                        <div class="day-sum-lbl">Pending / Unpaid</div>
+                    </div>
+                </div>
+
+                <!-- Who Has Not Paid Yet for Selected Day -->
+                <div id="unpaid-members-box" class="unpaid-box" style="display:none;">
+                    <div class="unpaid-title">⚠️ ବାକି ଥିବା ମେମ୍ବର୍ (Not Paid Yet for this Day):</div>
+                    <div id="unpaid-members-list"></div>
+                </div>
+
+                <input type="text" id="pay-search" class="search-input" placeholder="🔍 Search payment by member name, phone, or purpose..." oninput="render()">
+                <div class="filter-row">
+                    <button class="filter-pill active" data-filter="All" onclick="setPayFilter('All')">All</button>
+                    <button class="filter-pill" data-filter="Approved" onclick="setPayFilter('Approved')">Approved ✅</button>
+                    <button class="filter-pill" data-filter="Pending" onclick="setPayFilter('Pending')">Pending ⏳</button>
+                    <button class="filter-pill" data-filter="Rejected" onclick="setPayFilter('Rejected')">Rejected ❌</button>
+                </div>
+
+                <div class="dir-grid" id="payments-list"></div>
+
+                <!-- Payment Submission Form (Available to both Members & Admin) -->
+                <div id="payment-submit-box" style="background:#fff7ed; border:1px dashed var(--saffron); padding:12px; border-radius:10px; margin-top:14px;">
+                    <h4 style="font-size:0.85rem; margin-bottom:6px; color:var(--navy);">+ Submit Payment Entry</h4>
+                    <p id="member-pay-note" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">
+                        *ଆପଣଙ୍କର ପେମେଣ୍ଟ <strong>Pending</strong> ଭାବରେ ସେଭ୍ ହେବ। Admin ଯାଞ୍ଚ କରି Approve କରିବେ।
+                    </p>
+                    <div class="form-group admin-block-only">
+                        <label>Select Member (Admin Only)</label>
+                        <select id="p-select-member" onchange="fillMemberFromSelect()">
+                            <option value="">-- Choose Registered Member --</option>
+                        </select>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group"><input type="text" id="p-new-name" placeholder="Member Name"></div>
+                        <div class="form-group"><input type="tel" id="p-new-phone" maxlength="10" placeholder="10-Digit Mobile"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>ଆଦାୟ ବିଷୟରେ / Purpose:</label>
+                        <input type="text" id="p-new-purpose" list="purpose-suggestions" placeholder="Enter Your purpose">
+                        <datalist id="purpose-suggestions">
+                            <option value="New Year 2027">
+                            <option value="Ganesh Puja 2026">
+                            <option value="Bibhuti Bhusan Barik Dauther Birth Day">
+                            <option value="Cricket Fund">
+                            <option value="Puja Chanda">
+                        </datalist>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group"><input type="number" id="p-new-amount" placeholder="Amount (₹)"></div>
+                        <div class="form-group">
+                            <select id="p-new-mode">
+                                <option value="UPI">UPI</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank">Bank</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group admin-block-only">
+                        <label>Status (Admin Only)</label>
+                        <select id="p-new-status">
+                            <option value="Approved">Approved / Paid</option>
+                            <option value="Pending">Pending (Needs Approval)</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-sm btn-green" onclick="addPaymentEntry()">Submit Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. INCOME & EXPENSE LEDGER SECTION -->
+    <div id="ledger" class="section">
+        <div class="container">
+            <div class="card">
+                <div class="card-header"><h2>📊 Income & Expense Ledger (Hisab)</h2></div>
+                <div class="ledger-summary">
+                    <div class="ledger-box inc">
+                        <div class="l-val" id="led-total-inc">₹0</div>
+                        <div class="l-lbl">Total Income</div>
+                    </div>
+                    <div class="ledger-box exp">
+                        <div class="l-val" id="led-total-exp">₹0</div>
+                        <div class="l-lbl">Total Expense</div>
+                    </div>
+                    <div class="ledger-box bal">
+                        <div class="l-val" id="led-net-bal">₹0</div>
+                        <div class="l-lbl">Net Balance</div>
+                    </div>
+                </div>
+                <p style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+                    *Approved member payments (<strong id="led-member-inc">₹0</strong>) are automatically included in Total Income.
+                </p>
+                <div id="ledger-list"></div>
+                <div class="admin-panel-box">
+                    <h4 style="font-size:0.85rem; margin-bottom:8px; color:var(--navy);">+ Add Income / Expense (Admin)</h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group">
+                            <select id="led-type">
+                                <option value="Income">Income (+)</option>
+                                <option value="Expense">Expense (-)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><input type="number" id="led-amount" placeholder="Amount (₹)"></div>
+                    </div>
+                    <div class="form-group"><input type="text" id="led-title" placeholder="Title (e.g. Cricket Trophy / Donation)"></div>
+                    <div class="form-group"><input type="text" id="led-date" placeholder="Date (optional, default today)"></div>
+                    <button class="btn btn-sm btn-navy" onclick="addLedgerEntry()">+ Save Entry</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. EVENTS & COMMITTEE SECTION -->
+    <div id="events" class="section">
+        <div class="container">
+            <div class="card">
+                <div class="card-header"><h2>📅 Upcoming Events</h2></div>
+                <div id="events-list"></div>
+                <div class="admin-panel-box">
+                    <div class="form-group"><input type="text" id="new-ev-date" placeholder="Date"></div>
+                    <div class="form-group"><input type="text" id="new-ev-title" placeholder="Event Title"></div>
+                    <div class="form-group"><input type="text" id="new-ev-meta" placeholder="Venue & Time"></div>
+                    <button class="btn btn-sm" onclick="addEvent()">+ Add Event</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>🏅 Executive Committee</h2></div>
+                <div class="member-grid" id="committee-list"></div>
+                <div class="admin-panel-box">
+                    <div class="form-group"><input type="text" id="new-c-role" placeholder="Role (e.g. President)"></div>
+                    <div class="form-group"><input type="text" id="new-c-name" placeholder="Full Name"></div>
+                    <div class="form-group"><input type="tel" id="new-c-phone" placeholder="Mobile Number"></div>
+                    <button class="btn btn-sm" onclick="addCommittee()">+ Add Committee Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. CONTACT & QR DONATION SECTION -->
+    <div id="contact" class="section">
+        <div class="container">
+            <div class="card qr-card">
+                <h2 style="color:var(--navy); font-size:1.08rem;">🙏 Donate & Support Our Club</h2>
+                <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Scan via PhonePe, Google Pay, Paytm or any UPI App</p>
+                <img id="disp-qr-img" class="qr-img" alt="UPI QR Code">
+                <div><span class="upi-pill">UPI ID: <span id="disp-upi">khambeswariclub@upi</span></span></div>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                    <a id="upi-pay-link" href="#" class="btn btn-sm btn-green">💳 Pay via UPI App</a>
+                    <button class="btn btn-sm btn-navy" onclick="copyUPI()">📋 Copy UPI ID</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>🤝 Join Club / Inquiry</h2></div>
+                <form onsubmit="submitApplication(event)">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="app-name" required></div>
+                    <div class="form-group"><label>Mobile Number</label><input type="tel" id="app-phone" required></div>
+                    <div class="form-group">
+                        <label>Purpose</label>
+                        <select id="app-purpose">
+                            <option value="Membership">New Membership</option>
+                            <option value="Event">Event Registration</option>
+                            <option value="Donation">Donation</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Message</label><textarea id="app-msg" rows="2"></textarea></div>
+                    <button type="submit" class="btn">Submit Request</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>📍 Club Contact</h2></div>
+                <p style="font-size:0.9rem; margin-bottom:5px;">📍 <span id="disp-address">Sakeni, Odisha, India</span></p>
+                <p style="font-size:0.9rem;">📞 <span id="disp-phone">+91 XXXXX XXXXX</span></p>
+                <div class="admin-panel-box">
+                    <h4 style="font-size:0.84rem; margin-bottom:8px; color:var(--navy);">Update Contact, UPI & QR Code (Admin)</h4>
+                    <div class="form-group"><input type="text" id="edit-address" placeholder="Address"></div>
+                    <div class="form-group"><input type="text" id="edit-phone" placeholder="Phone"></div>
+                    <div class="form-group"><input type="text" id="edit-upi" placeholder="UPI ID"></div>
+                    <div class="form-group"><input type="url" id="edit-qr" placeholder="Custom QR Image URL or Google Drive Link (optional)"></div>
+                    <button class="btn btn-navy btn-sm" onclick="saveContact()">Save Details</button>
+                </div>
+            </div>
+
+            <div class="card admin-panel-box">
+                <div class="card-header"><h2>📥 Received Applications</h2></div>
+                <div id="apps-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal">
+            <h3>🔐 Registered Mobile OTP Login</h3>
+            <div class="role-tabs">
+                <button type="button" class="role-tab active" id="tab-member" onclick="setLoginRole('member')">Member</button>
+                <button type="button" class="role-tab" id="tab-admin" onclick="setLoginRole('admin')">Admin</button>
+            </div>
+            <div class="otp-alert" id="otp-demo-box"></div>
+            <div id="step-phone">
+                <div class="form-group">
+                    <label id="phone-label">Registered Member Mobile Number</label>
+                    <input type="tel" id="login-phone" maxlength="10" placeholder="Enter 10-digit mobile number">
+                </div>
+                <p id="login-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
+                <button type="button" class="btn" onclick="sendOTP()">Send OTP</button>
+            </div>
+            <div id="step-otp" style="display:none;">
+                <div class="form-group">
+                    <label>Enter 4-Digit OTP</label>
+                    <input type="text" id="login-otp" maxlength="4" placeholder="Enter OTP">
+                </div>
+                <p id="otp-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;">Invalid OTP! Try again.</p>
+                <button type="button" class="btn" onclick="verifyOTP()">Verify & Login</button>
+                <button type="button" class="btn btn-navy" style="margin-top:8px; background:#64748b;" onclick="resetLoginStep()">Change Number</button>
+            </div>
+            <button type="button" class="btn btn-navy" style="margin-top:10px;" onclick="closeLoginModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Admin Edit Member Modal -->
+    <div class="modal-overlay" id="edit-member-modal">
+        <div class="modal">
+            <h3>✏️ Edit Club Member</h3>
+            <input type="hidden" id="edit-mem-idx">
+            <div class="form-group"><label>Full Name</label><input type="text" id="edit-mem-name"></div>
+            <div class="form-group"><label>Mobile Number</label><input type="tel" id="edit-mem-phone" maxlength="10"></div>
+            <div class="form-group"><label>Role</label><input type="text" id="edit-mem-role"></div>
+            <div class="form-group"><label>Joined Date</label><input type="text" id="edit-mem-joined"></div>
+            <div class="form-group"><label>Photo URL or Google Drive Link</label><input type="url" id="edit-mem-photo"></div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-green" onclick="saveMemberProfileEdit()">Save Changes</button>
+                <button class="btn btn-navy" onclick="closeEditMemberModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Edit Payment Modal -->
+    <div class="modal-overlay" id="edit-payment-modal">
+        <div class="modal">
+            <h3>✏️ Edit Payment Entry</h3>
+            <input type="hidden" id="edit-pay-idx">
+            <div class="form-group"><label>Member Name</label><input type="text" id="edit-pay-name"></div>
+            <div class="form-group"><label>Mobile Number</label><input type="tel" id="edit-pay-phone" maxlength="10"></div>
+            <div class="form-group"><label>Purpose</label><input type="text" id="edit-pay-purpose"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="form-group"><label>Amount (₹)</label><input type="number" id="edit-pay-amount"></div>
+                <div class="form-group">
+                    <label>Mode</label>
+                    <select id="edit-pay-mode">
+                        <option value="UPI">UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Bank">Bank</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Payment Status (Admin Only)</label>
+                <select id="edit-pay-status">
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved / Paid</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Reject Reason / Note (optional)</label><input type="text" id="edit-pay-note" placeholder="e.g. Amount mismatch"></div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-green" onclick="savePaymentEdit()">Save Changes</button>
+                <button class="btn btn-navy" onclick="closeEditPaymentModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Official PDF Payment Receipt Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal">
+            <div class="receipt-paper">
+                <img src="photo.png" class="rec-watermark" alt="">
+                <div class="receipt-content">
+                    <div class="receipt-head">
+                        <img src="photo.png" alt="MKYC">
+                        <div class="receipt-head-text">
+                            <h4>MAA KHAMBESWARI YOUTH CLUB</h4>
+                            <p>SAKENI, ODISHA • Est. 2018</p>
+                            <span class="rec-official-tag">OFFICIAL PAYMENT RECEIPT</span>
+                        </div>
+                    </div>
+                    <div class="receipt-row"><span>Receipt No:</span><strong id="rec-no">MKYC-101</strong></div>
+                    <div class="receipt-row"><span>Date:</span><strong id="rec-date">-</strong></div>
+                    <div class="receipt-row"><span>Member Name:</span><strong id="rec-name">-</strong></div>
+                    <div class="receipt-row"><span>Mobile No:</span><strong id="rec-phone">-</strong></div>
+                    <div class="receipt-row"><span>Purpose:</span><strong id="rec-purpose">-</strong></div>
+                    <div class="receipt-row"><span>Payment Mode:</span><strong id="rec-mode">-</strong></div>
+                    <div class="receipt-row"><span>Status:</span><strong id="rec-status">-</strong></div>
+                    <div class="receipt-row" id="rec-note-row" style="display:none;"><span>Note / Reason:</span><strong id="rec-note" style="color:var(--danger);">-</strong></div>
+
+                    <div class="receipt-total-box">
+                        <span>Total Amount:</span>
+                        <strong id="rec-amount">₹0</strong>
+                    </div>
+
+                    <div class="receipt-sign-row">
+                        <div>Prepared By:<br><strong style="color:var(--navy);">Club Treasurer</strong></div>
+                        <div class="sign-line">Authorized Sign<br>President / Secy</div>
+                    </div>
+                    <div class="receipt-foot">Thank you for your generous support! • Unity • Service • Youth Empowerment</div>
+                </div>
+            </div>
+            <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-green" style="flex:1;" onclick="shareReceiptWA()">💬 WhatsApp</button>
+                <button class="btn btn-navy" style="flex:1;" onclick="printSingleReceipt()">🖨️ Print PDF</button>
+                <button class="btn" style="background:#64748b; margin-top:4px;" onclick="closeReceiptModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Full Payment List Area -->
+    <div id="print-list-area">
+        <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:12px;">
+            <h2>MAA KHAMBESWARI YOUTH CLUB (SAKENI)</h2>
+            <p style="font-size:0.85rem;">Official Payment List | Date: <span id="print-list-date"></span></p>
+        </div>
+        <table class="print-table">
+            <thead>
+                <tr><th>#</th><th>Member Name</th><th>Mobile</th><th>Purpose</th><th>Mode</th><th>Status</th><th>Amount (₹)</th></tr>
+            </thead>
+            <tbody id="print-list-body"></tbody>
+        </table>
+        <div style="margin-top:12px; text-align:right; font-size:0.95rem; font-weight:700;">
+            Total Approved Collection: <span id="print-list-total">₹0</span>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://mkyc-sakeni-default-rtdb.asia-southeast1.firebasedatabase.app/mkycData.json";
+        const ADMIN_PHONES = ["6370728974"];
+
+        const defaultData = {
+            contact: {
+                address: "Sakeni, Odisha, India",
+                phone: "+91 XXXXX XXXXX",
+                upi: "khambeswariclub@upi",
+                qrUrl: ""
+            },
+            photos: [
+                { url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80", caption: "Youth Unity - Sakeni" },
+                { url: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80", caption: "Annual Cricket Tournament Highlights" }
+            ],
+            notices: [
+                { badge: "NEW", text: "Annual Sports Meet & Blood Donation Camp on 26th January." },
+                { badge: "MEETING", text: "Monthly meeting this Sunday at 8:30 AM at the club office." }
+            ],
+            memberDirectory: [
+                { name: "Subham Mohanty", phone: "9876543210", role: "President", joined: "2018", photo: "" },
+                { name: "Bikash Das", phone: "6370728974", role: "Active Member", joined: "2020", photo: "" },
+                { name: "Chandan Sahoo", phone: "9988776655", role: "Youth Member", joined: "2022", photo: "" }
+            ],
+            payments: [
+                { name: "Subham Mohanty", phone: "9876543210", purpose: "Annual Club Contribution", mode: "UPI", amount: 500, status: "Approved", note: "", date: "22 Dec 2026" },
+                { name: "Bikash Das", phone: "6370728974", purpose: "Annual Club Contribution", mode: "Cash", amount: 500, status: "Pending", note: "", date: "20 Dec 2026" },
+                { name: "Chandan Sahoo", phone: "9988776655", purpose: "Cricket Fund", mode: "UPI", amount: 300, status: "Rejected", note: "Screenshot unclear", date: "18 Dec 2026" }
+            ],
+            ledger: [
+                { type: "Income", title: "Village Sponsor Donation", amount: 2500, date: "15 Dec 2026" },
+                { type: "Expense", title: "Cricket Ground & Banner", amount: 1200, date: "19 Dec 2026" }
+            ],
+            events: [
+                { date: "10 Jan", title: "Maa Khambeswari Cricket Cup", meta: "Venue: Club Ground | 8:00 AM" },
+                { date: "26 Jan", title: "Blood Donation Camp", meta: "Venue: School Ground | 7:30 AM" }
+            ],
+            committee: [
+                { role: "President", name: "Enter Name", phone: "XXXXX XXXXX" },
+                { role: "Secretary", name: "Enter Name", phone: "XXXXX XXXXX" },
+                { role: "Treasurer", name: "Enter Name", phone: "XXXXX XXXXX" }
+            ],
+            applications: []
+        };
+
+        let db = JSON.parse(localStorage.getItem("mkycAppV8")) || defaultData;
+        let currentUser = JSON.parse(sessionStorage.getItem("mkycUser")) || null;
+        let selectedRole = "member";
+        let generatedOTP = "";
+        let pendingPhone = "";
+        let currentSlide = 0;
+        let slideTimer;
+        let payFilter = "All";
+        let activeReceiptIdx = null;
+
+        // Convert Google Drive share links to direct image links
+        function fixImgUrl(url, fallback) {
+            if (!url || !url.trim()) return fallback;
+            let clean = url.trim();
+            const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w800`;
+            }
+            const openIdMatch = clean.match(/[?&]id=([^&]+)/);
+            if (clean.includes("drive.google.com") && openIdMatch && openIdMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${openIdMatch[1]}=w800`;
+            }
+            return clean;
+        }
+
+        async function saveDB() {
+            localStorage.setItem("mkycAppV8", JSON.stringify(db));
+            render();
+            try {
+                const res = await fetch(FIREBASE_DB_URL, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(db)
+                });
+                if (!res.ok) {
+                    throw new Error("Firebase Error: " + res.status);
+                }
+            } catch (err) {
+                console.error("Cloud save error:", err);
+                alert("ଡାଟା କ୍ଲାଉଡ୍‌ରେ ସେଭ୍ ହେଲାନି! ଦୟାକରି Firebase Rules ଓ ଇଣ୍ଟରନେଟ୍ ଚେକ୍ କରନ୍ତୁ।");
+            }
+        }
+
+        async function loadCloudDB() {
+            try {
+                const res = await fetch(FIREBASE_DB_URL + "?t=" + Date.now());
+                if (!res.ok) throw new Error("Failed to load");
+                const cloudData = await res.json();
+                if (cloudData && typeof cloudData === "object") {
+                    db = {
+                        contact: cloudData.contact || defaultData.contact,
+                        photos: Array.isArray(cloudData.photos) ? cloudData.photos : [],
+                        notices: Array.isArray(cloudData.notices) ? cloudData.notices : [],
+                        memberDirectory: Array.isArray(cloudData.memberDirectory) ? cloudData.memberDirectory : [],
+                        payments: Array.isArray(cloudData.payments) ? cloudData.payments : [],
+                        ledger: Array.isArray(cloudData.ledger) ? cloudData.ledger : [],
+                        events: Array.isArray(cloudData.events) ? cloudData.events : [],
+                        committee: Array.isArray(cloudData.committee) ? cloudData.committee : [],
+                        applications: Array.isArray(cloudData.applications) ? cloudData.applications : []
+                    };
+                    localStorage.setItem("mkycAppV8", JSON.stringify(db));
+                }
+            } catch (err) {
+                console.log("Offline mode: using cached data");
+            }
+            render();
+        }
+
+        // OTP Login
+        function setLoginRole(role) {
+            selectedRole = role;
+            document.getElementById("tab-member").classList.toggle("active", role === "member");
+            document.getElementById("tab-admin").classList.toggle("active", role === "admin");
+            document.getElementById("phone-label").textContent = role === "admin"
+                ? "Registered Admin Number (e.g. 6370728974)"
+                : "Registered Member Number (e.g. 6370728974)";
+            resetLoginStep();
+        }
+        function openLoginModal() { document.getElementById("login-modal").classList.add("show"); setLoginRole("member"); }
+        function closeLoginModal() { document.getElementById("login-modal").classList.remove("show"); resetLoginStep(); }
+        function resetLoginStep() {
+            document.getElementById("step-phone").style.display = "block";
+            document.getElementById("step-otp").style.display = "none";
+            document.getElementById("otp-demo-box").style.display = "none";
+            document.getElementById("login-err").style.display = "none";
+            document.getElementById("otp-err").style.display = "none";
+            document.getElementById("login-otp").value = "";
+        }
+        function sendOTP() {
+            const phone = document.getElementById("login-phone").value.trim();
+            const errEl = document.getElementById("login-err");
+            if (!/^\d{10}$/.test(phone)) { errEl.textContent = "Enter a valid 10-digit mobile number."; errEl.style.display = "block"; return; }
+            if (selectedRole === "admin") {
+                if (!ADMIN_PHONES.includes(phone)) { errEl.textContent = "Access Denied: Not a registered Admin number."; errEl.style.display = "block"; return; }
+            } else {
+                if (!db.memberDirectory.some(m => m.phone === phone)) { errEl.textContent = "Number not registered in club members list."; errEl.style.display = "block"; return; }
+            }
+            errEl.style.display = "none";
+            pendingPhone = phone;
+            generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            const demoBox = document.getElementById("otp-demo-box");
+            demoBox.textContent = `Demo SMS OTP for ${phone}: ${generatedOTP}`;
+            demoBox.style.display = "block";
+            document.getElementById("step-phone").style.display = "none";
+            document.getElementById("step-otp").style.display = "block";
+        }
+        function verifyOTP() {
+            if (document.getElementById("login-otp").value.trim() === generatedOTP && generatedOTP !== "") {
+                currentUser = { role: selectedRole, phone: pendingPhone };
+                sessionStorage.setItem("mkycUser", JSON.stringify(currentUser));
+                closeLoginModal();
+                render();
+            } else {
+                document.getElementById("otp-err").style.display = "block";
+            }
+        }
+        function logoutUser() { currentUser = null; sessionStorage.removeItem("mkycUser"); render(); }
+
+        // Members CRUD
+        function addMemberProfile() {
+            const name = document.getElementById("m-new-name").value.trim();
+            const phone = document.getElementById("m-new-phone").value.trim();
+            const role = document.getElementById("m-new-role").value.trim() || "Member";
+            const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
+            const photo = document.getElementById("m-new-photo").value.trim();
+            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
+            db.memberDirectory.push({ name, phone, role, joined, photo });
+            document.getElementById("m-new-name").value = "";
+            document.getElementById("m-new-phone").value = "";
+            document.getElementById("m-new-role").value = "";
+            document.getElementById("m-new-joined").value = "";
+            document.getElementById("m-new-photo").value = "";
+            saveDB();
+        }
+        function openEditMemberModal(i) {
+            const m = db.memberDirectory[i];
+            document.getElementById("edit-mem-idx").value = i;
+            document.getElementById("edit-mem-name").value = m.name;
+            document.getElementById("edit-mem-phone").value = m.phone;
+            document.getElementById("edit-mem-role").value = m.role || "Member";
+            document.getElementById("edit-mem-joined").value = m.joined || "";
+            document.getElementById("edit-mem-photo").value = m.photo || "";
+            document.getElementById("edit-member-modal").classList.add("show");
+        }
+        function closeEditMemberModal() { document.getElementById("edit-member-modal").classList.remove("show"); }
+        function saveMemberProfileEdit() {
+            const i = Number(document.getElementById("edit-mem-idx").value);
+            const name = document.getElementById("edit-mem-name").value.trim();
+            const phone = document.getElementById("edit-mem-phone").value.trim();
+            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid name and 10-digit phone.");
+            db.memberDirectory[i] = {
+                name, phone,
+                role: document.getElementById("edit-mem-role").value.trim() || "Member",
+                joined: document.getElementById("edit-mem-joined").value.trim(),
+                photo: document.getElementById("edit-mem-photo").value.trim()
+            };
+            closeEditMemberModal();
+            saveDB();
+        }
+        function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); } }
+
+        // Payments CRUD & Approvals
+        function fillMemberFromSelect() {
+            const val = document.getElementById("p-select-member").value;
+            if (!val) return;
+            const m = db.memberDirectory[Number(val)];
+            if (m) {
+                document.getElementById("p-new-name").value = m.name;
+                document.getElementById("p-new-phone").value = m.phone;
+            }
+        }
+        function addPaymentEntry() {
+            const isAdmin = currentUser && currentUser.role === "admin";
+            const name = document.getElementById("p-new-name").value.trim();
+            const phone = document.getElementById("p-new-phone").value.trim();
+            const purpose = document.getElementById("p-new-purpose").value.trim() || "Annual Club Contribution";
+            const amount = Number(document.getElementById("p-new-amount").value) || 0;
+            const mode = document.getElementById("p-new-mode").value;
+            // Members can ONLY submit as Pending; Admin can choose status
+            const status = isAdmin ? document.getElementById("p-new-status").value : "Pending";
+            if (!name || !/^\d{10}$/.test(phone) || amount <= 0) return alert("Enter valid Member Name, 10-digit Mobile, and Amount.");
+            db.payments.unshift({ name, phone, purpose, mode, amount, status, note: "", date: new Date().toLocaleDateString("en-IN") });
+            document.getElementById("p-new-purpose").value = "";
+            document.getElementById("p-new-amount").value = "";
+            saveDB();
+            if (!isAdmin) {
+                alert("ଆପଣଙ୍କର ପେମେଣ୍ଟ ସବମିଟ୍ ହୋଇଗଲା (Pending)! Admin ଯାଞ୍ଚ କରି Approve କରିବେ।");
+            }
+        }
+        function setPayFilter(status) {
+            payFilter = status;
+            document.querySelectorAll(".filter-pill").forEach(p => p.classList.toggle("active", p.dataset.filter === status));
+            render();
+        }
+        function approvePayment(i) {
+            db.payments[i].status = "Approved";
+            db.payments[i].note = "";
+            db.payments[i].date = new Date().toLocaleDateString("en-IN");
+            saveDB();
+        }
+        function rejectPayment(i) {
+            const reason = prompt("Reason for rejecting this payment (optional):", db.payments[i].note || "");
+            if (reason === null) return;
+            db.payments[i].status = "Rejected";
+            db.payments[i].note = reason.trim();
+            db.payments[i].date = new Date().toLocaleDateString("en-IN");
+            saveDB();
+        }
+        function openEditPaymentModal(i) {
+            const p = db.payments[i];
+            document.getElementById("edit-pay-idx").value = i;
+            document.getElementById("edit-pay-name").value = p.name;
+            document.getElementById("edit-pay-phone").value = p.phone;
+            document.getElementById("edit-pay-purpose").value = p.purpose || "Club Contribution";
+            document.getElementById("edit-pay-amount").value = p.amount || 0;
+            document.getElementById("edit-pay-mode").value = p.mode || "UPI";
+            document.getElementById("edit-pay-status").value = p.status || "Pending";
+            document.getElementById("edit-pay-note").value = p.note || "";
+            document.getElementById("edit-payment-modal").classList.add("show");
+        }
+        function closeEditPaymentModal() { document.getElementById("edit-payment-modal").classList.remove("show"); }
+        function savePaymentEdit() {
+            const i = Number(document.getElementById("edit-pay-idx").value);
+            const name = document.getElementById("edit-pay-name").value.trim();
+            const phone = document.getElementById("edit-pay-phone").value.trim();
+            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid name and 10-digit mobile number.");
+            db.payments[i].name = name;
+            db.payments[i].phone = phone;
+            db.payments[i].purpose = document.getElementById("edit-pay-purpose").value.trim() || "Club Contribution";
+            db.payments[i].amount = Number(document.getElementById("edit-pay-amount").value) || 0;
+            db.payments[i].mode = document.getElementById("edit-pay-mode").value;
+            db.payments[i].status = document.getElementById("edit-pay-status").value;
+            db.payments[i].note = document.getElementById("edit-pay-note").value.trim();
+            db.payments[i].date = new Date().toLocaleDateString("en-IN");
+            closeEditPaymentModal();
+            saveDB();
+        }
+        function delPayment(i) { if (confirm("Delete this payment entry?")) { db.payments.splice(i, 1); saveDB(); } }
+
+        // Receipts & Direct WhatsApp Share Link
+        function openReceipt(i) {
+            activeReceiptIdx = i;
+            const p = db.payments[i];
+            document.getElementById("rec-no").textContent = "MKYC-" + String(i + 101);
+            document.getElementById("rec-date").textContent = p.date || new Date().toLocaleDateString("en-IN");
+            document.getElementById("rec-name").textContent = p.name;
+            document.getElementById("rec-phone").textContent = p.phone;
+            document.getElementById("rec-purpose").textContent = p.purpose || "Club Contribution";
+            document.getElementById("rec-mode").textContent = p.mode || "UPI";
+            const stEl = document.getElementById("rec-status");
+            stEl.textContent = p.status === "Approved" ? "APPROVED / PAID ✅" : (p.status === "Rejected" ? "REJECTED ❌" : "PENDING ⏳");
+            stEl.style.color = p.status === "Approved" ? "var(--success)" : (p.status === "Rejected" ? "var(--danger)" : "var(--warn)");
+            document.getElementById("rec-amount").textContent = "₹" + Number(p.amount || 0).toLocaleString("en-IN");
+            const noteRow = document.getElementById("rec-note-row");
+            if (p.note) { document.getElementById("rec-note").textContent = p.note; noteRow.style.display = "flex"; }
+            else { noteRow.style.display = "none"; }
+            document.getElementById("receipt-modal").classList.add("show");
+        }
+        function closeReceiptModal() { document.getElementById("receipt-modal").classList.remove("show"); }
+
+        function shareReceiptWA(idx) {
+            const i = (typeof idx === "number") ? idx : activeReceiptIdx;
+            if (i === null || !db.payments[i]) return;
+            const p = db.payments[i];
+
+            const cleanPhone = String(p.phone || "").replace(/\D/g, "").slice(-10);
+            if (cleanPhone.length !== 10) {
+                alert("Valid 10-digit mobile number ନାହିଁ!");
+                return;
+            }
+
+            const stText = p.status === "Approved"
+                ? "✅ APPROVED / PAID"
+                : (p.status === "Rejected"
+                    ? `❌ REJECTED${p.note ? ' (' + p.note + ')' : ''}`
+                    : "⏳ PENDING APPROVAL");
+
+            const msg =
+                `🙏 *MAA KHAMBESWARI YOUTH CLUB (SAKENI)*\n` +
+                `*Official Payment Receipt*\n\n` +
+                `• *Receipt No:* MKYC-${i + 101}\n` +
+                `• *Date:* ${p.date}\n` +
+                `• *Member:* ${p.name}\n` +
+                `• *Purpose:* ${p.purpose || "Club Contribution"}\n` +
+                `• *Mode:* ${p.mode || "UPI"}\n` +
+                `• *Amount:* ₹${Number(p.amount || 0).toLocaleString("en-IN")}\n` +
+                `• *Status:* ${stText}\n\n` +
+                `Thank you for your support!\n` +
+                `_Unity • Service • Youth Empowerment_`;
+
+            const waUrl = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(msg)}`;
+            window.location.href = waUrl;
+        }
+
+        function printSingleReceipt() {
+            document.body.classList.add("printing-receipt");
+            window.print();
+            setTimeout(() => document.body.classList.remove("printing-receipt"), 500);
+        }
+        function printFullList() {
+            document.getElementById("print-list-date").textContent = new Date().toLocaleDateString("en-IN");
+            let totalPaid = 0;
+            document.getElementById("print-list-body").innerHTML = db.payments.map((p, i) => {
+                if (p.status === "Approved") totalPaid += Number(p.amount || 0);
+                return `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.phone}</td><td>${p.purpose || "-"}</td><td>${p.mode || "-"}</td><td>${p.status}</td><td>₹${Number(p.amount || 0).toLocaleString("en-IN")}</td></tr>`;
+            }).join("");
+            document.getElementById("print-list-total").textContent = "₹" + totalPaid.toLocaleString("en-IN");
+            document.body.classList.add("printing-list");
+            window.print();
+            setTimeout(() => document.body.classList.remove("printing-list"), 500);
+        }
+
+        // Copy UPI
+        function copyUPI() {
+            const upi = db.contact.upi || "khambeswariclub@upi";
+            navigator.clipboard.writeText(upi).then(() => alert("UPI ID copied: " + upi));
+        }
+
+        // Ledger
+        function addLedgerEntry() {
+            const type = document.getElementById("led-type").value;
+            const amount = Number(document.getElementById("led-amount").value) || 0;
+            const title = document.getElementById("led-title").value.trim();
+            const date = document.getElementById("led-date").value.trim() || new Date().toLocaleDateString("en-IN");
+            if (!title || amount <= 0) return alert("Enter valid title and amount.");
+            db.ledger.unshift({ type, title, amount, date });
+            document.getElementById("led-title").value = "";
+            document.getElementById("led-amount").value = "";
+            document.getElementById("led-date").value = "";
+            saveDB();
+        }
+        function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); }
+
+        // Slider with URL fix & fallback
+        function renderSlider() {
+            const track = document.getElementById("slider-track");
+            const dots = document.getElementById("slider-dots");
+            const photos = db.photos || [];
+            if (!photos.length) { track.innerHTML = `<div class="slide" style="display:flex;align-items:center;justify-content:center;color:white;">No group photos</div>`; dots.innerHTML = ""; return; }
+            track.innerHTML = photos.map(p => {
+                const imgSrc = fixImgUrl(p.url, "photo.png");
+                return `<div class="slide"><img src="${imgSrc}" onerror="this.onerror=null;this.src='photo.png';" alt="${p.caption}"><div class="slide-caption">${p.caption}</div></div>`;
+            }).join("");
+            dots.innerHTML = photos.map((_, i) => `<span class="dot ${i === currentSlide ? 'active' : ''}" onclick="setSlide(${i})"></span>`).join("");
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            clearInterval(slideTimer);
+            if (photos.length > 1) {
+                slideTimer = setInterval(() => { currentSlide = (currentSlide + 1) % photos.length; updateSlidePosition(); }, 3500);
+            }
+        }
+        function updateSlidePosition() {
+            document.getElementById("slider-track").style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+        }
+        function setSlide(i) { currentSlide = i; updateSlidePosition(); }
+
+        function render() {
+            const approvedPay = db.payments.filter(p => p.status === "Approved").reduce((s, p) => s + (Number(p.amount) || 0), 0);
+            const otherInc = (db.ledger || []).filter(l => l.type === "Income").reduce((s, l) => s + (Number(l.amount) || 0), 0);
+            const totalInc = approvedPay + otherInc;
+            const totalExp = (db.ledger || []).filter(l => l.type === "Expense").reduce((s, l) => s + (Number(l.amount) || 0), 0);
+            const netBal = totalInc - totalExp;
+
+            document.getElementById("disp-members-count").textContent = db.memberDirectory.length;
+            document.getElementById("mem-dir-count").textContent = db.memberDirectory.length;
+            document.getElementById("disp-balance").textContent = "₹" + netBal.toLocaleString("en-IN");
+            document.getElementById("disp-events-count").textContent = db.events.length;
+
+            document.getElementById("led-member-inc").textContent = "₹" + approvedPay.toLocaleString("en-IN");
+            document.getElementById("led-total-inc").textContent = "₹" + totalInc.toLocaleString("en-IN");
+            document.getElementById("led-total-exp").textContent = "₹" + totalExp.toLocaleString("en-IN");
+            document.getElementById("led-net-bal").textContent = "₹" + netBal.toLocaleString("en-IN");
+
+            // Contact & QR
+            const upi = db.contact.upi || "khambeswariclub@upi";
+            document.getElementById("disp-address").textContent = db.contact.address;
+            document.getElementById("disp-phone").textContent = db.contact.phone;
+            document.getElementById("disp-upi").textContent = upi;
+            const upiUrl = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("MAA KHAMBESWARI YOUTH CLUB")}&cu=INR`;
+            const autoQr = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            document.getElementById("upi-pay-link").href = upiUrl;
+            const qrImgEl = document.getElementById("disp-qr-img");
+            qrImgEl.src = fixImgUrl(db.contact.qrUrl, autoQr);
+            qrImgEl.onerror = function() { this.onerror = null; this.src = autoQr; };
+            document.getElementById("edit-address").value = db.contact.address;
+            document.getElementById("edit-phone").value = db.contact.phone;
+            document.getElementById("edit-upi").value = upi;
+            document.getElementById("edit-qr").value = db.contact.qrUrl || "";
+
+            renderSlider();
+
+            // Auth Locks
+            document.querySelector(".lock-wrapper-members").style.display = currentUser ? "none" : "block";
+            document.querySelector(".unlocked-wrapper-members").style.display = currentUser ? "block" : "none";
+            document.querySelector(".lock-wrapper-payments").style.display = currentUser ? "none" : "block";
+            document.querySelector(".unlocked-wrapper-payments").style.display = currentUser ? "block" : "none";
+
+            // Auto-fill logged-in member's name & phone in payment form
+            const memberPayNote = document.getElementById("member-pay-note");
+            if (currentUser && currentUser.role === "member") {
+                if (memberPayNote) memberPayNote.style.display = "block";
+                const me = db.memberDirectory.find(m => m.phone === currentUser.phone);
+                const pNameEl = document.getElementById("p-new-name");
+                const pPhoneEl = document.getElementById("p-new-phone");
+                if (me && pNameEl && !pNameEl.value) pNameEl.value = me.name;
+                if (pPhoneEl && !pPhoneEl.value) pPhoneEl.value = currentUser.phone;
+            } else {
+                if (memberPayNote) memberPayNote.style.display = "none";
+            }
+
+            // Members Directory
+            const mq = (document.getElementById("mem-search")?.value || "").trim().toLowerCase();
+            const filteredMembers = db.memberDirectory.map((m, idx) => ({ ...m, idx })).filter(m =>
+                !mq || m.name.toLowerCase().includes(mq) || m.phone.includes(mq) || (m.role || "").toLowerCase().includes(mq)
+            );
+            document.getElementById("members-dir-list").innerHTML = filteredMembers.length ? filteredMembers.map(m => {
+                const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(m.name)}&background=0f172a&color=fcd34d`;
+                const avatar = fixImgUrl(m.photo, fallbackAvatar);
+                return `
+                    <div class="dir-card">
+                        <img src="${avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}';" class="dir-photo" alt="${m.name}">
+                        <div class="dir-info">
+                            <div class="dir-name">${m.name}</div>
+                            <span class="badge" style="margin:3px 0;">${m.role || "Member"}</span>
+                            <div class="dir-meta">📞 ${m.phone}</div>
+                            <div class="dir-meta">Joined: ${m.joined || "N/A"}</div>
+                            <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
+                                <button class="btn btn-sm btn-gold admin-only" onclick="openEditMemberModal(${m.idx})">Edit</button>
+                                <button class="btn btn-sm btn-danger admin-only" onclick="delMemberProfile(${m.idx})">Del</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("") : "<p style='font-size:0.86rem;color:var(--muted);'>No matching members found.</p>";
+
+            // Member Select
+            const sel = document.getElementById("p-select-member");
+            sel.innerHTML = `<option value="">-- Choose Registered Member --</option>` +
+                db.memberDirectory.map((m, i) => `<option value="${i}">${m.name} (${m.phone})</option>`).join("");
+
+            // Build Unique Day / Festival List for Dropdown
+            const daySelect = document.getElementById("pay-day-filter");
+            const currentDayFilter = daySelect ? daySelect.value : "All";
+            const uniquePurposes = [...new Set(db.payments.map(p => (p.purpose || "Club Contribution").trim()))];
+            if (daySelect) {
+                daySelect.innerHTML = `<option value="All">All Collections (ସବୁ ମିଶାଇ)</option>` +
+                    uniquePurposes.map(purp => `<option value="${purp}" ${purp === currentDayFilter ? 'selected' : ''}>${purp}</option>`).join("");
+            }
+
+            // Payments List filtered by Day/Event + Status + Search
+            const pq = (document.getElementById("pay-search")?.value || "").trim().toLowerCase();
+            const dayPayments = db.payments.map((p, idx) => ({ ...p, idx })).filter(p =>
+                currentDayFilter === "All" || (p.purpose || "Club Contribution").trim() === currentDayFilter
+            );
+
+            // Day Summary Calculation
+            const dayApprovedTotal = dayPayments.filter(p => p.status === "Approved").reduce((s, p) => s + (Number(p.amount) || 0), 0);
+            const paidPhones = new Set(dayPayments.filter(p => p.status === "Approved").map(p => p.phone));
+            const unpaidMembers = db.memberDirectory.filter(m => !paidPhones.has(m.phone));
+
+            document.getElementById("pay-total-approved").textContent = "₹" + dayApprovedTotal.toLocaleString("en-IN");
+            document.getElementById("pay-paid-count").textContent = paidPhones.size;
+            document.getElementById("pay-unpaid-count").textContent = currentDayFilter === "All" ? "-" : unpaidMembers.length;
+
+            // Show Unpaid Members Box when a specific Day/Festival is selected
+            const unpaidBox = document.getElementById("unpaid-members-box");
+            if (currentDayFilter !== "All" && unpaidMembers.length > 0) {
+                unpaidBox.style.display = "block";
+                document.getElementById("unpaid-members-list").innerHTML = unpaidMembers.map(m =>
+                    `<span class="unpaid-chip">${m.name} (${m.phone})</span>`
+                ).join("");
+            } else {
+                unpaidBox.style.display = "none";
+            }
+
+            const filteredPayments = dayPayments.filter(p => {
+                const matchFilter = payFilter === "All" || p.status === payFilter;
+                const matchQuery = !pq || p.name.toLowerCase().includes(pq) || p.phone.includes(pq) || (p.purpose || "").toLowerCase().includes(pq);
+                return matchFilter && matchQuery;
+            });
+
+            document.getElementById("payments-list").innerHTML = filteredPayments.length ? filteredPayments.map(p => {
+                const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=ea580c&color=fff`;
+                const badgeClass = p.status === "Approved" ? "badge-approved" : (p.status === "Rejected" ? "badge-rejected" : "badge-pending");
+                const statusLabel = p.status === "Approved" ? "Approved ✅" : (p.status === "Rejected" ? "Rejected ❌" : "Pending ⏳");
+                return `
+                    <div class="dir-card">
+                        <img src="${avatar}" class="dir-photo" alt="${p.name}">
+                        <div class="dir-info">
+                            <div class="dir-name">${p.name}</div>
+                            <div class="dir-meta">📞 ${p.phone} • ${p.mode || "UPI"} • ${p.date}</div>
+                            <div class="dir-meta"><strong>${p.purpose || "Club Contribution"}</strong></div>
+                            <div class="dir-pay-row">
+                                <span class="badge ${badgeClass}" style="margin:0;">${statusLabel}</span>
+                                <span class="dir-amt">₹${Number(p.amount || 0).toLocaleString("en-IN")}</span>
+                            </div>
+                            ${p.note ? `<div class="reject-note">Note: ${p.note}</div>` : ""}
+                            <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
+                                <button class="btn btn-sm btn-navy" onclick="openReceipt(${p.idx})">🧾 PDF</button>
+                                <button class="btn btn-sm btn-green" onclick="shareReceiptWA(${p.idx})">💬 WA</button>
+                                <button class="btn btn-sm btn-green admin-only" onclick="approvePayment(${p.idx})">Approve</button>
+                                <button class="btn btn-sm btn-danger admin-only" onclick="rejectPayment(${p.idx})">Reject</button>
+                                <button class="btn btn-sm btn-gold admin-only" onclick="openEditPaymentModal(${p.idx})">Edit</button>
+                                <button class="btn btn-sm btn-danger admin-only" onclick="delPayment(${p.idx})">Del</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("") : "<p style='font-size:0.86rem;color:var(--muted);'>No matching payment entries found.</p>";
+
+            // Ledger List
+            document.getElementById("ledger-list").innerHTML = (db.ledger || []).length ? db.ledger.map((l, i) => `
+                <div class="item-box">
+                    <div class="item-content">
+                        <span class="badge ${l.type === 'Income' ? 'badge-income' : 'badge-expense'}">${l.type}</span>
+                        <h4 style="font-size:0.92rem; color:var(--navy);">${l.title}</h4>
+                        <p style="font-size:0.76rem; color:var(--muted);">${l.date}</p>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; font-size:0.95rem; color:${l.type === 'Income' ? 'var(--success)' : 'var(--danger)'};">
+                            ${l.type === 'Income' ? '+' : '-'}₹${Number(l.amount || 0).toLocaleString("en-IN")}
+                        </div>
+                        <button class="btn btn-sm btn-danger admin-only" style="margin-top:4px;" onclick="delLedgerEntry(${i})">Del</button>
+                    </div>
+                </div>
+            `).join("") : "<p style='font-size:0.84rem;color:var(--muted);'>No extra ledger entries yet.</p>";
+
+            document.getElementById("admin-photos-list").innerHTML = db.photos.map((ph, i) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:4px 0;border-bottom:1px solid #e2e8f0;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">${ph.caption || ph.url}</span>
+                    <button class="btn btn-sm btn-danger" onclick="delPhoto(${i})">Delete</button>
+                </div>
+            `).join("");
+
+            document.getElementById("notices-list").innerHTML = db.notices.map((n, i) => `
+                <div class="item-box"><div class="item-content"><span class="badge">${n.badge}</span><p style="font-size:0.88rem;">${n.text}</p></div><button class="btn btn-sm btn-danger admin-only" onclick="delNotice(${i})">Delete</button></div>
+            `).join("");
+
+            document.getElementById("events-list").innerHTML = db.events.map((e, i) => `
+                <div class="item-box"><div class="item-content"><span class="badge">${e.date}</span><h4 style="font-size:0.94rem;">${e.title}</h4><p style="font-size:0.8rem;color:var(--muted);">${e.meta}</p></div><button class="btn btn-sm btn-danger admin-only" onclick="delEvent(${i})">Delete</button></div>
+            `).join("");
+
+            document.getElementById("committee-list").innerHTML = db.committee.map((m, i) => `
+                <div class="member-card"><div class="member-avatar">${m.name.charAt(0).toUpperCase()}</div><h4>${m.role}</h4><div class="m-name">${m.name}</div><div class="m-phone">📞 ${m.phone}</div><button class="btn btn-sm btn-danger admin-only" style="margin-top:6px;" onclick="delCommittee(${i})">Remove</button></div>
+            `).join("");
+
+            document.getElementById("apps-list").innerHTML = db.applications.length ? db.applications.map((a, i) => `
+                <div class="item-box"><div class="item-content"><span class="badge">${a.purpose}</span><p style="font-size:0.88rem;font-weight:600;">${a.name} (${a.phone})</p><p style="font-size:0.8rem;color:var(--muted);">${a.msg}</p></div><button class="btn btn-sm btn-danger" onclick="delApp(${i})">Clear</button></div>
+            `).join("") : "<p style='font-size:0.84rem;color:var(--muted);'>No applications yet.</p>";
+
+            const isAdmin = currentUser && currentUser.role === "admin";
+            const isMember = currentUser && currentUser.role === "member";
+            document.body.classList.toggle("is-admin", Boolean(isAdmin));
+            document.body.classList.toggle("is-member", Boolean(isMember));
+            if (isAdmin) document.getElementById("admin-phone-label").textContent = currentUser.phone;
+            if (isMember) document.getElementById("member-phone-label").textContent = currentUser.phone;
+
+            const btn = document.getElementById("header-auth-btn");
+            btn.textContent = currentUser ? "Logout" : "Login (OTP)";
+            btn.onclick = currentUser ? logoutUser : openLoginModal;
+        }
+
+        function goTab(id, idx) {
+            document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            document.querySelectorAll(".nav-item")[idx].classList.add("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function addPhoto() {
+            const url = document.getElementById("new-photo-url").value.trim();
+            const caption = document.getElementById("new-photo-caption").value.trim();
+            if (!url) return alert("Enter image URL");
+            db.photos.push({ url, caption: caption || "Club Group Photo" });
+            document.getElementById("new-photo-url").value = ""; document.getElementById("new-photo-caption").value = "";
+            currentSlide = db.photos.length - 1; saveDB();
+        }
+        function delPhoto(i) { db.photos.splice(i, 1); currentSlide = 0; saveDB(); }
+        function saveContact() {
+            db.contact.address = document.getElementById("edit-address").value;
+            db.contact.phone = document.getElementById("edit-phone").value;
+            db.contact.upi = document.getElementById("edit-upi").value.trim();
+            db.contact.qrUrl = document.getElementById("edit-qr").value.trim();
+            saveDB(); alert("Contact & QR updated!");
+        }
+        function addNotice() {
+            const badge = document.getElementById("new-notice-badge").value.trim();
+            const text = document.getElementById("new-notice-text").value.trim();
+            if (!text) return;
+            db.notices.unshift({ badge: badge || "NOTICE", text });
+            document.getElementById("new-notice-badge").value = ""; document.getElementById("new-notice-text").value = ""; saveDB();
+        }
+        function delNotice(i) { db.notices.splice(i, 1); saveDB(); }
+        function addEvent() {
+            const date = document.getElementById("new-ev-date").value.trim();
+            const title = document.getElementById("new-ev-title").value.trim();
+            const meta = document.getElementById("new-ev-meta").value.trim();
+            if (!title) return;
+            db.events.push({ date: date || "UPCOMING", title, meta: meta || "Details soon" });
+            document.getElementById("new-ev-date").value = ""; document.getElementById("new-ev-title").value = ""; document.getElementById("new-ev-meta").value = ""; saveDB();
+        }
+        function delEvent(i) { db.events.splice(i, 1); saveDB(); }
+        function addCommittee() {
+            const role = document.getElementById("new-c-role").value.trim();
+            const name = document.getElementById("new-c-name").value.trim();
+            const phone = document.getElementById("new-c-phone").value.trim();
+            if (!role || !name) return;
+            db.committee.push({ role, name, phone: phone || "N/A" });
+            document.getElementById("new-c-role").value = ""; document.getElementById("new-c-name").value = ""; document.getElementById("new-c-phone").value = ""; saveDB();
+        }
+        function delCommittee(i) { db.committee.splice(i, 1); saveDB(); }
+        function submitApplication(e) {
+            e.preventDefault();
+            db.applications.unshift({
+                name: document.getElementById("app-name").value.trim(),
+                phone: document.getElementById("app-phone").value.trim(),
+                purpose: document.getElementById("app-purpose").value,
+                msg: document.getElementById("app-msg").value.trim()
+            });
+            saveDB(); alert("Request submitted!"); e.target.reset();
+        }
+        function delApp(i) { db.applications.splice(i, 1); saveDB(); }
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+
+        // Always show Splash Screen Logo Animation on open
+        window.addEventListener("load", () => {
+            setTimeout(() => {
+                const splash = document.getElementById("splash-screen");
+                if (splash) splash.classList.add("hide");
+            }, 2200);
+        });
+
+        loadCloudDB();
+    </script>
+</body>
+</html>
