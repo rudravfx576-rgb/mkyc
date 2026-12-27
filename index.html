@@ -10,6 +10,7 @@
     <link rel="manifest" href="manifest.json">
     <title>MAA KHAMBESWARI YOUTH CLUB - Sakeni Official</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         :root {
             --navy: #0f172a;
@@ -311,11 +312,6 @@
         .role-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
         .role-tab { flex: 1; padding: 8px; border: none; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
         .role-tab.active { background: white; color: var(--saffron-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-        .otp-alert {
-            background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
-            padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px;
-            text-align: center; font-weight: 600; display: none;
-        }
 
         /* Premium Official PDF Payment Receipt */
         .receipt-paper {
@@ -391,7 +387,6 @@
             .hero-header h1 { font-size: 2rem; }
             .slide { height: 340px; }
 
-            /* Move nav bar to top sticky website menu on desktop */
             .app-nav {
                 position: sticky;
                 top: 56px;
@@ -442,10 +437,10 @@
             <img src="photo.png" alt="MKYC" class="mini-logo">
             <span>MKYC Sakeni</span>
         </div>
-        <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login (OTP)</button>
+        <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login</button>
     </div>
 
-    <!-- Navigation Bar (Bottom on Mobile, Sticky Top on Desktop Website) -->
+    <!-- Navigation Bar -->
     <nav class="app-nav">
         <button class="nav-item active" onclick="goTab('home', 0)"><span>🏠</span>Home</button>
         <button class="nav-item" onclick="goTab('members-sec', 1)"><span>👥</span>Members</button>
@@ -525,8 +520,8 @@
                 <div class="lock-box">
                     <span class="lock-icon">🔒</span>
                     <h3>Registered Members & Admin Only</h3>
-                    <p>Login with registered mobile OTP to view the complete club members directory.</p>
-                    <button class="btn btn-sm" onclick="openLoginModal()">Login with Mobile OTP</button>
+                    <p>Login with Mobile Number, Password & Email OTP to view the complete club members directory.</p>
+                    <button class="btn btn-sm" onclick="openLoginModal()">Login Now</button>
                 </div>
             </div>
 
@@ -542,13 +537,17 @@
                 <div class="admin-panel-box">
                     <h4 style="font-size:0.85rem; margin-bottom:8px; color:var(--navy);">+ Register New Club Member (Admin)</h4>
                     <div class="form-group"><input type="text" id="m-new-name" placeholder="Member Full Name"></div>
-                    <div class="form-group"><input type="tel" id="m-new-phone" maxlength="10" placeholder="10-Digit Mobile Number"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group"><input type="tel" id="m-new-phone" maxlength="10" placeholder="10-Digit Mobile"></div>
+                        <div class="form-group"><input type="email" id="m-new-email" placeholder="Email ID (for OTP)"></div>
+                    </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                         <div class="form-group"><input type="text" id="m-new-role" placeholder="Role (e.g. Member / Youth)"></div>
-                        <div class="form-group"><input type="date" id="m-new-joined" placeholder="Joined Date (optional)"></div>
+                        <div class="form-group"><input type="text" id="m-new-pass" placeholder="Password (default: mkyc1234)"></div>
                     </div>
+                    <div class="form-group"><input type="date" id="m-new-joined" placeholder="Joined Date (optional)"></div>
                     <div class="form-group">
-                        <label>Select Photo - Optional):</label>
+                        <label>Select Photo (Optional):</label>
                         <input type="file" id="m-new-photo-file" accept="image/*">
                     </div>
                     <button class="btn btn-sm btn-green" onclick="addMemberProfile()">Save Member</button>
@@ -564,8 +563,8 @@
                 <div class="lock-box">
                     <span class="lock-icon">🔒</span>
                     <h3>Registered Members & Admin Only</h3>
-                    <p>Login with registered mobile OTP to view payments, submit payment, share on WhatsApp, and download PDF receipts.</p>
-                    <button class="btn btn-sm" onclick="openLoginModal()">Login with Mobile OTP</button>
+                    <p>Login to view payments, submit payment, share on WhatsApp, and download PDF receipts.</p>
+                    <button class="btn btn-sm" onclick="openLoginModal()">Login Now</button>
                 </div>
             </div>
 
@@ -615,7 +614,7 @@
 
                 <div class="dir-grid" id="payments-list"></div>
 
-                <!-- Payment Submission Form (Available to both Members & Admin) -->
+                <!-- Payment Submission Form -->
                 <div id="payment-submit-box" style="background:#fff7ed; border:1px dashed var(--saffron); padding:12px; border-radius:10px; margin-top:14px;">
                     <h4 style="font-size:0.85rem; margin-bottom:6px; color:var(--navy);">+ Submit Payment Entry</h4>
                     <p id="member-pay-note" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">
@@ -653,7 +652,7 @@
                         </div>
                     </div>
 
-                    <!-- Dynamic QR & UPI Box (Shows only for UPI & Bank) -->
+                    <!-- Dynamic QR & UPI Box -->
                     <div id="pay-qr-box" style="display:block; background:#fffbeb; border:1.5px solid var(--gold); border-radius:10px; padding:12px; text-align:center; margin-bottom:10px;">
                         <p style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:4px;">📱 Scan QR or Pay via UPI / Bank</p>
                         <img id="pay-qr-img" src="" alt="UPI QR Code" style="width:140px; height:140px; object-fit:contain; border:2px solid var(--navy); border-radius:10px; padding:4px; background:white; margin:6px auto; display:block;">
@@ -811,32 +810,44 @@
         </div>
     </div>
 
-    <!-- OTP Login Modal -->
+    <!-- Combined Login Modal (Mobile + Password + Email OTP) -->
     <div class="modal-overlay" id="login-modal">
         <div class="modal">
-            <h3>🔐 Registered Mobile OTP Login</h3>
+            <h3>🔐 MKYC Secure Login</h3>
             <div class="role-tabs">
                 <button type="button" class="role-tab active" id="tab-member" onclick="setLoginRole('member')">Member</button>
                 <button type="button" class="role-tab" id="tab-admin" onclick="setLoginRole('admin')">Admin</button>
             </div>
-            <div class="otp-alert" id="otp-demo-box"></div>
-            <div id="step-phone">
+
+            <!-- Step 1: Mobile Number + Password -->
+            <div id="step-credentials">
                 <div class="form-group">
-                    <label id="phone-label">Registered Member Mobile Number</label>
+                    <label id="pass-phone-label">Registered Mobile Number</label>
                     <input type="tel" id="login-phone" maxlength="10" placeholder="Enter 10-digit mobile number">
                 </div>
-                <p id="login-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
-                <button type="button" class="btn" onclick="sendOTP()">Send OTP</button>
-            </div>
-            <div id="step-otp" style="display:none;">
                 <div class="form-group">
-                    <label>Enter 4-Digit OTP</label>
-                    <input type="text" id="login-otp" maxlength="4" placeholder="Enter OTP">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password">
+                </div>
+                <p id="pass-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
+                <button type="button" class="btn btn-green" id="btn-verify-send-otp" onclick="verifyPasswordAndSendOTP()">Verify & Send Email OTP</button>
+            </div>
+
+            <!-- Step 2: Email OTP Verification -->
+            <div id="step-otp" style="display:none;">
+                <p style="font-size:0.8rem; color:var(--success); font-weight:600; margin-bottom:8px; text-align:center;">
+                    ✅ OTP ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ପଠାଯାଇଛି:<br>
+                    <span id="otp-sent-email-label" style="color:var(--navy); font-weight:700;"></span>
+                </p>
+                <div class="form-group">
+                    <label>Enter 4-Digit Email OTP</label>
+                    <input type="text" id="login-otp" maxlength="4" placeholder="Enter 4-digit OTP">
                 </div>
                 <p id="otp-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;">Invalid OTP! Try again.</p>
-                <button type="button" class="btn" onclick="verifyOTP()">Verify & Login</button>
-                <button type="button" class="btn btn-navy" style="margin-top:8px; background:#64748b;" onclick="resetLoginStep()">Change Number</button>
+                <button type="button" class="btn btn-green" onclick="verifyCombinedOTP()">Verify OTP & Login</button>
+                <button type="button" class="btn btn-navy" style="margin-top:8px; background:#64748b;" onclick="resetLoginStep()">Back</button>
             </div>
+
             <button type="button" class="btn btn-navy" style="margin-top:10px;" onclick="closeLoginModal()">Close</button>
         </div>
     </div>
@@ -848,6 +859,8 @@
             <input type="hidden" id="edit-mem-idx">
             <div class="form-group"><label>Full Name</label><input type="text" id="edit-mem-name"></div>
             <div class="form-group"><label>Mobile Number</label><input type="tel" id="edit-mem-phone" maxlength="10"></div>
+            <div class="form-group"><label>Email ID (for OTP)</label><input type="email" id="edit-mem-email"></div>
+            <div class="form-group"><label>Password</label><input type="text" id="edit-mem-pass" placeholder="Default: mkyc1234"></div>
             <div class="form-group"><label>Role</label><input type="text" id="edit-mem-role"></div>
             <div class="form-group"><label>Joined Date</label><input type="text" id="edit-mem-joined"></div>
             <div class="form-group">
@@ -967,7 +980,20 @@
 
     <script>
         const FIREBASE_DB_URL = "https://mkyc-sakeni-default-rtdb.asia-southeast1.firebasedatabase.app/mkycData.json";
+
+        // ===== 1. EMAILJS & LOGIN SETTINGS =====
+        const EMAILJS_PUBLIC_KEY = "hzVqlMl4ck2w-fcER";
+        const EMAILJS_SERVICE_ID = "service_aoe63n1";
+        const EMAILJS_TEMPLATE_ID = "template_5ood4ki";
+
+        if (typeof emailjs !== "undefined") {
+            emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        }
+
         const ADMIN_PHONES = ["6370728974"];
+        const ADMIN_EMAILS = ["maakhambeswariyouthclub@gmail.com"];
+        const ADMIN_PASSWORD = "Admin@2027";
+        const DEFAULT_MEMBER_PASS = "mkyc1234";
 
         const defaultData = {
             contact: {
@@ -985,9 +1011,9 @@
                 { badge: "MEETING", text: "Monthly meeting this Sunday at 8:30 AM at the club office." }
             ],
             memberDirectory: [
-                { name: "Subham Mohanty", phone: "9876543210", role: "President", joined: "2018", photo: "" },
-                { name: "Bikash Das", phone: "6370728974", role: "Active Member", joined: "2020", photo: "" },
-                { name: "Chandan Sahoo", phone: "9988776655", role: "Youth Member", joined: "2022", photo: "" }
+                { name: "Subham Mohanty", phone: "9876543210", email: "", password: "", role: "President", joined: "2018", photo: "" },
+                { name: "Bikash Das", phone: "6370728974", email: "maakhambeswariyouthclub@gmail.com", password: "", role: "Active Member", joined: "2020", photo: "" },
+                { name: "Chandan Sahoo", phone: "9988776655", email: "", password: "", role: "Youth Member", joined: "2022", photo: "" }
             ],
             payments: [
                 { name: "Subham Mohanty", phone: "9876543210", purpose: "Annual Club Contribution", mode: "UPI", amount: 500, status: "Approved", screenshot: "", note: "", date: "22 Dec 2026" },
@@ -1011,16 +1037,16 @@
         };
 
         let db = JSON.parse(localStorage.getItem("mkycAppV8")) || defaultData;
-        let currentUser = JSON.parse(sessionStorage.getItem("mkycUser")) || null;
+        let currentUser = JSON.parse(localStorage.getItem("mkycUser")) || null;
         let selectedRole = "member";
         let generatedOTP = "";
+        let pendingEmail = "";
         let pendingPhone = "";
         let currentSlide = 0;
         let slideTimer;
         let payFilter = "All";
         let activeReceiptIdx = null;
 
-        // Compress Gallery Photo to Base64 for fast Firebase storage
         function compressImage(file, maxW = 700, quality = 0.65) {
             return new Promise((resolve) => {
                 if (!file) return resolve("");
@@ -1043,7 +1069,6 @@
             });
         }
 
-        // Convert Google Drive share links to thumbnail links (if any old URL exists)
         function fixImgUrl(url, fallback) {
             if (!url || !url.trim()) return fallback;
             let clean = url.trim();
@@ -1098,7 +1123,6 @@
             render();
         }
 
-        // Dynamic QR & UPI Box for Payment Submission Form
         function togglePayQR() {
             const modeEl = document.getElementById("p-new-mode");
             const qrBox = document.getElementById("pay-qr-box");
@@ -1127,7 +1151,6 @@
             }
         }
 
-        // View Payment Screenshot Modal
         function viewScreenshot(i) {
             const p = db.payments[i];
             if (!p || !p.screenshot) return;
@@ -1138,69 +1161,134 @@
             document.getElementById("screenshot-modal").classList.remove("show");
         }
 
-        // OTP Login
+        // ===== 2. COMBINED LOGIN MODAL CONTROLS =====
         function setLoginRole(role) {
             selectedRole = role;
             document.getElementById("tab-member").classList.toggle("active", role === "member");
             document.getElementById("tab-admin").classList.toggle("active", role === "admin");
-            document.getElementById("phone-label").textContent = role === "admin"
-                ? "Registered Admin Number (e.g. 6370728974)"
-                : "Registered Member Number (e.g. 6370728974)";
+            document.getElementById("pass-phone-label").textContent = role === "admin"
+                ? "Admin Mobile Number"
+                : "Registered Member Mobile Number";
             resetLoginStep();
         }
-        function openLoginModal() { document.getElementById("login-modal").classList.add("show"); setLoginRole("member"); }
-        function closeLoginModal() { document.getElementById("login-modal").classList.remove("show"); resetLoginStep(); }
+        function openLoginModal() {
+            document.getElementById("login-modal").classList.add("show");
+            setLoginRole("member");
+        }
+        function closeLoginModal() {
+            document.getElementById("login-modal").classList.remove("show");
+            resetLoginStep();
+        }
         function resetLoginStep() {
-            document.getElementById("step-phone").style.display = "block";
+            document.getElementById("step-credentials").style.display = "block";
             document.getElementById("step-otp").style.display = "none";
-            document.getElementById("otp-demo-box").style.display = "none";
-            document.getElementById("login-err").style.display = "none";
+            document.getElementById("pass-err").style.display = "none";
             document.getElementById("otp-err").style.display = "none";
             document.getElementById("login-otp").value = "";
         }
-        function sendOTP() {
+
+        // ===== 3. STEP 1: CHECK MOBILE + PASSWORD -> AUTO SEND EMAIL OTP =====
+        async function verifyPasswordAndSendOTP() {
             const phone = document.getElementById("login-phone").value.trim();
-            const errEl = document.getElementById("login-err");
-            if (!/^\d{10}$/.test(phone)) { errEl.textContent = "Enter a valid 10-digit mobile number."; errEl.style.display = "block"; return; }
-            if (selectedRole === "admin") {
-                if (!ADMIN_PHONES.includes(phone)) { errEl.textContent = "Access Denied: Not a registered Admin number."; errEl.style.display = "block"; return; }
-            } else {
-                if (!db.memberDirectory.some(m => m.phone === phone)) { errEl.textContent = "Number not registered in club members list."; errEl.style.display = "block"; return; }
+            const pass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("pass-err");
+            const btn = document.getElementById("btn-verify-send-otp");
+
+            if (!/^\d{10}$/.test(phone) || !pass) {
+                errEl.textContent = "ଦୟାକରି 10-digit ମୋବାଇଲ୍ ନମ୍ବର ଓ Password ଦିଅନ୍ତୁ।";
+                errEl.style.display = "block";
+                return;
             }
+
+            let targetEmail = "";
+
+            if (selectedRole === "admin") {
+                if (!ADMIN_PHONES.includes(phone) || pass !== ADMIN_PASSWORD) {
+                    errEl.textContent = "Admin Number କିମ୍ବା Password ଭୁଲ୍ ଅଛି!";
+                    errEl.style.display = "block";
+                    return;
+                }
+                targetEmail = ADMIN_EMAILS[0];
+            } else {
+                const mem = db.memberDirectory.find(m => m.phone === phone);
+                if (!mem) {
+                    errEl.textContent = "ଏହି ନମ୍ବର କ୍ଲବ୍ ତାଲିକାରେ ନାହିଁ!";
+                    errEl.style.display = "block";
+                    return;
+                }
+                const expectedPass = mem.password || DEFAULT_MEMBER_PASS;
+                if (pass !== expectedPass) {
+                    errEl.textContent = "Password ଭୁଲ୍ ଅଛି!";
+                    errEl.style.display = "block";
+                    return;
+                }
+                if (!mem.email || !mem.email.includes("@")) {
+                    errEl.textContent = "ଏହି ମେମ୍ବରଙ୍କ Email ID ସେଭ୍ ହୋଇନାହିଁ! Admin ଙ୍କୁ Email ଯୋଡ଼ିବାକୁ କୁହନ୍ତୁ।";
+                    errEl.style.display = "block";
+                    return;
+                }
+                targetEmail = mem.email.trim().toLowerCase();
+            }
+
             errEl.style.display = "none";
             pendingPhone = phone;
+            pendingEmail = targetEmail;
             generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
-            const demoBox = document.getElementById("otp-demo-box");
-            demoBox.textContent = `Demo SMS OTP for ${phone}: ${generatedOTP}`;
-            demoBox.style.display = "block";
-            document.getElementById("step-phone").style.display = "none";
-            document.getElementById("step-otp").style.display = "block";
+            btn.textContent = "Sending OTP...";
+            btn.disabled = true;
+
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: targetEmail,
+                    otp_code: generatedOTP
+                });
+                document.getElementById("otp-sent-email-label").textContent = targetEmail;
+                document.getElementById("step-credentials").style.display = "none";
+                document.getElementById("step-otp").style.display = "block";
+            } catch (e) {
+                errEl.textContent = "Email OTP ପଠାଇବାରେ ଅସୁବିଧା ହେଲା! ଇଣ୍ଟରନେଟ୍ ଓ EmailJS ଚେକ୍ କରନ୍ତୁ।";
+                errEl.style.display = "block";
+            } finally {
+                btn.textContent = "Verify & Send Email OTP";
+                btn.disabled = false;
+            }
         }
-        function verifyOTP() {
+
+        // ===== 4. STEP 2: VERIFY EMAIL OTP & SAVE TRUSTED DEVICE =====
+        function verifyCombinedOTP() {
             if (document.getElementById("login-otp").value.trim() === generatedOTP && generatedOTP !== "") {
-                currentUser = { role: selectedRole, phone: pendingPhone };
-                sessionStorage.setItem("mkycUser", JSON.stringify(currentUser));
+                currentUser = { role: selectedRole, phone: pendingPhone, email: pendingEmail };
+                localStorage.setItem("mkycUser", JSON.stringify(currentUser));
                 closeLoginModal();
                 render();
             } else {
                 document.getElementById("otp-err").style.display = "block";
             }
         }
-        function logoutUser() { currentUser = null; sessionStorage.removeItem("mkycUser"); render(); }
 
-        // Members CRUD (Direct Photo Picker)
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem("mkycUser");
+            render();
+        }
+
+        // Members CRUD
         async function addMemberProfile() {
             const name = document.getElementById("m-new-name").value.trim();
             const phone = document.getElementById("m-new-phone").value.trim();
+            const email = document.getElementById("m-new-email").value.trim();
             const role = document.getElementById("m-new-role").value.trim() || "Member";
+            const password = document.getElementById("m-new-pass").value.trim();
             const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
             const file = document.getElementById("m-new-photo-file").files[0];
             if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
             const photo = file ? await compressImage(file, 300, 0.7) : "";
-            db.memberDirectory.push({ name, phone, role, joined, photo });
+            db.memberDirectory.push({ name, phone, email, password, role, joined, photo });
             document.getElementById("m-new-name").value = "";
             document.getElementById("m-new-phone").value = "";
+            document.getElementById("m-new-email").value = "";
             document.getElementById("m-new-role").value = "";
+            document.getElementById("m-new-pass").value = "";
             document.getElementById("m-new-joined").value = "";
             document.getElementById("m-new-photo-file").value = "";
             saveDB();
@@ -1210,6 +1298,8 @@
             document.getElementById("edit-mem-idx").value = i;
             document.getElementById("edit-mem-name").value = m.name;
             document.getElementById("edit-mem-phone").value = m.phone;
+            document.getElementById("edit-mem-email").value = m.email || "";
+            document.getElementById("edit-mem-pass").value = m.password || "";
             document.getElementById("edit-mem-role").value = m.role || "Member";
             document.getElementById("edit-mem-joined").value = m.joined || "";
             document.getElementById("edit-mem-photo-file").value = "";
@@ -1225,6 +1315,8 @@
             const photo = file ? await compressImage(file, 300, 0.7) : (db.memberDirectory[i].photo || "");
             db.memberDirectory[i] = {
                 name, phone,
+                email: document.getElementById("edit-mem-email").value.trim(),
+                password: document.getElementById("edit-mem-pass").value.trim(),
                 role: document.getElementById("edit-mem-role").value.trim() || "Member",
                 joined: document.getElementById("edit-mem-joined").value.trim(),
                 photo
@@ -1234,7 +1326,7 @@
         }
         function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); } }
 
-        // Payments CRUD & Approvals (with Screenshot upload)
+        // Payments CRUD & Approvals
         function fillMemberFromSelect() {
             const val = document.getElementById("p-select-member").value;
             if (!val) return;
@@ -1391,13 +1483,11 @@
             setTimeout(() => document.body.classList.remove("printing-list"), 500);
         }
 
-        // Copy UPI
         function copyUPI() {
             const upi = db.contact.upi || "khambeswariclub@upi";
             navigator.clipboard.writeText(upi).then(() => alert("UPI ID copied: " + upi));
         }
 
-        // Ledger
         function addLedgerEntry() {
             const type = document.getElementById("led-type").value;
             const amount = Number(document.getElementById("led-amount").value) || 0;
@@ -1412,7 +1502,6 @@
         }
         function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); }
 
-        // Slider with URL fix & fallback
         function renderSlider() {
             const track = document.getElementById("slider-track");
             const dots = document.getElementById("slider-dots");
@@ -1452,7 +1541,6 @@
             document.getElementById("led-total-exp").textContent = "₹" + totalExp.toLocaleString("en-IN");
             document.getElementById("led-net-bal").textContent = "₹" + netBal.toLocaleString("en-IN");
 
-            // Contact & QR
             const upi = db.contact.upi || "khambeswariclub@upi";
             document.getElementById("disp-address").textContent = db.contact.address;
             document.getElementById("disp-phone").textContent = db.contact.phone;
@@ -1469,13 +1557,11 @@
 
             renderSlider();
 
-            // Auth Locks
             document.querySelector(".lock-wrapper-members").style.display = currentUser ? "none" : "block";
             document.querySelector(".unlocked-wrapper-members").style.display = currentUser ? "block" : "none";
             document.querySelector(".lock-wrapper-payments").style.display = currentUser ? "none" : "block";
             document.querySelector(".unlocked-wrapper-payments").style.display = currentUser ? "block" : "none";
 
-            // Auto-fill logged-in member's name & phone in payment form
             const memberPayNote = document.getElementById("member-pay-note");
             if (currentUser && currentUser.role === "member") {
                 if (memberPayNote) memberPayNote.style.display = "block";
@@ -1488,7 +1574,6 @@
                 if (memberPayNote) memberPayNote.style.display = "none";
             }
 
-            // Members Directory
             const mq = (document.getElementById("mem-search")?.value || "").trim().toLowerCase();
             const filteredMembers = db.memberDirectory.map((m, idx) => ({ ...m, idx })).filter(m =>
                 !mq || m.name.toLowerCase().includes(mq) || m.phone.includes(mq) || (m.role || "").toLowerCase().includes(mq)
@@ -1503,6 +1588,7 @@
                             <div class="dir-name">${m.name}</div>
                             <span class="badge" style="margin:3px 0;">${m.role || "Member"}</span>
                             <div class="dir-meta">📞 ${m.phone}</div>
+                            ${m.email ? `<div class="dir-meta">✉️ ${m.email}</div>` : ""}
                             <div class="dir-meta">Joined: ${m.joined || "N/A"}</div>
                             <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
                                 <button class="btn btn-sm btn-gold admin-only" onclick="openEditMemberModal(${m.idx})">Edit</button>
@@ -1513,12 +1599,10 @@
                 `;
             }).join("") : "<p style='font-size:0.86rem;color:var(--muted);'>No matching members found.</p>";
 
-            // Member Select
             const sel = document.getElementById("p-select-member");
             sel.innerHTML = `<option value="">-- Choose Registered Member --</option>` +
                 db.memberDirectory.map((m, i) => `<option value="${i}">${m.name} (${m.phone})</option>`).join("");
 
-            // Build Unique Day / Festival List for Dropdown
             const daySelect = document.getElementById("pay-day-filter");
             const currentDayFilter = daySelect ? daySelect.value : "All";
             const uniquePurposes = [...new Set(db.payments.map(p => (p.purpose || "Club Contribution").trim()))];
@@ -1527,13 +1611,11 @@
                     uniquePurposes.map(purp => `<option value="${purp}" ${purp === currentDayFilter ? 'selected' : ''}>${purp}</option>`).join("");
             }
 
-            // Payments List filtered by Day/Event + Status + Search
             const pq = (document.getElementById("pay-search")?.value || "").trim().toLowerCase();
             const dayPayments = db.payments.map((p, idx) => ({ ...p, idx })).filter(p =>
                 currentDayFilter === "All" || (p.purpose || "Club Contribution").trim() === currentDayFilter
             );
 
-            // Day Summary Calculation
             const dayApprovedTotal = dayPayments.filter(p => p.status === "Approved").reduce((s, p) => s + (Number(p.amount) || 0), 0);
             const paidPhones = new Set(dayPayments.filter(p => p.status === "Approved").map(p => p.phone));
             const unpaidMembers = db.memberDirectory.filter(m => !paidPhones.has(m.phone));
@@ -1542,7 +1624,6 @@
             document.getElementById("pay-paid-count").textContent = paidPhones.size;
             document.getElementById("pay-unpaid-count").textContent = currentDayFilter === "All" ? "-" : unpaidMembers.length;
 
-            // Show Unpaid Members Box when a specific Day/Festival is selected
             const unpaidBox = document.getElementById("unpaid-members-box");
             if (currentDayFilter !== "All" && unpaidMembers.length > 0) {
                 unpaidBox.style.display = "block";
@@ -1589,7 +1670,6 @@
                 `;
             }).join("") : "<p style='font-size:0.86rem;color:var(--muted);'>No matching payment entries found.</p>";
 
-            // Ledger List
             document.getElementById("ledger-list").innerHTML = (db.ledger || []).length ? db.ledger.map((l, i) => `
                 <div class="item-box">
                     <div class="item-content">
@@ -1637,7 +1717,7 @@
             if (isMember) document.getElementById("member-phone-label").textContent = currentUser.phone;
 
             const btn = document.getElementById("header-auth-btn");
-            btn.textContent = currentUser ? "Logout" : "Login (OTP)";
+            btn.textContent = currentUser ? "Logout" : "Login";
             btn.onclick = currentUser ? logoutUser : openLoginModal;
 
             togglePayQR();
@@ -1718,7 +1798,6 @@
             });
         }
 
-        // Always show Splash Screen Logo Animation on open
         window.addEventListener("load", () => {
             setTimeout(() => {
                 const splash = document.getElementById("splash-screen");
