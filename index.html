@@ -206,6 +206,72 @@
         @keyframes toastPop { 0% { transform: scale(0.3) rotate(-25deg); } 100% { transform: scale(1) rotate(0deg); } }
         @keyframes toastBar { from { width: 100%; } to { width: 0%; } }
 
+        /* Custom Animated Delete / Confirm Modal */
+        #mkyc-confirm-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 100001;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        #mkyc-confirm-overlay.show {
+            display: flex;
+            animation: fadeInBg 0.2s ease;
+        }
+        .confirm-box {
+            background: var(--surface);
+            color: var(--text);
+            border: 2px solid var(--danger);
+            border-radius: 18px;
+            padding: 22px 18px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            animation: confirmPopIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .confirm-icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: var(--danger);
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            border: 3px solid #fca5a5;
+            animation: iconShake 0.45s ease 0.1s;
+        }
+        .confirm-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+        .confirm-msg { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; line-height: 1.4; }
+        .confirm-actions { display: flex; gap: 10px; }
+        .confirm-actions button {
+            flex: 1; padding: 10px 12px; border-radius: 10px;
+            font-size: 0.86rem; font-weight: 700; cursor: pointer;
+            border: none; transition: transform 0.15s ease;
+        }
+        .confirm-actions button:active { transform: scale(0.95); }
+        .btn-confirm-cancel { background: #e2e8f0; color: #334155; }
+        .btn-confirm-yes { background: var(--danger); color: #ffffff; }
+        body.dark-mode .confirm-box { background: #1e293b; border-color: #f87171; }
+        body.dark-mode .confirm-title { color: #f8fafc; }
+        body.dark-mode .btn-confirm-cancel { background: #334155; color: #e2e8f0; }
+        @keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes confirmPopIn { 0% { opacity: 0; transform: scale(0.65) translateY(15px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes iconShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-14deg); }
+            40% { transform: rotate(14deg); }
+            60% { transform: rotate(-8deg); }
+            80% { transform: rotate(8deg); }
+        }
+
         /* Top Bar (with safe-area padding for APK status bar) */
         .top-bar {
             background: var(--navy); color: white;
@@ -223,7 +289,7 @@
             font-size: 0.76rem; font-weight: 700; cursor: pointer;
         }
 
-        /* 3-Line Hamburger Menu (Default hidden in APK/Mobile, shown in Desktop/Chrome Website) */
+        /* 3-Line Hamburger to X (Cross) Animation (Desktop/Chrome Website ONLY) */
         .menu-3dot-wrap { position: relative; display: none; }
         .menu-3dot-btn {
             background: rgba(255, 255, 255, 0.14);
@@ -239,14 +305,32 @@
         .hamburger-icon span {
             display: block; width: 100%; height: 2.2px;
             background-color: var(--gold-light); border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.25s ease;
+            transform-origin: center;
+        }
+        .menu-3dot-btn.open .hamburger-icon span:nth-child(1) {
+            transform: translateY(5.4px) rotate(45deg);
+        }
+        .menu-3dot-btn.open .hamburger-icon span:nth-child(2) {
+            opacity: 0; transform: scaleX(0);
+        }
+        .menu-3dot-btn.open .hamburger-icon span:nth-child(3) {
+            transform: translateY(-5.4px) rotate(-45deg);
         }
         .menu-3dot-dropdown {
             display: none; position: absolute; top: calc(100% + 8px); right: 0;
             min-width: 195px; background: var(--surface); border: 1.5px solid var(--gold);
             border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
-            overflow: hidden; z-index: 2500; animation: fadeIn 0.18s ease;
+            overflow: hidden; z-index: 2500; transform-origin: top right;
         }
-        .menu-3dot-dropdown.show { display: block; }
+        .menu-3dot-dropdown.show {
+            display: block;
+            animation: menuDropPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes menuDropPop {
+            0% { opacity: 0; transform: scale(0.85) translateY(-10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
         .menu-3dot-item {
             width: 100%; padding: 11px 14px; background: transparent; border: none;
             border-bottom: 1px solid var(--border); color: var(--text);
@@ -571,7 +655,7 @@
         .nav-item.active { color: var(--gold-light); }
         .nav-item span { display: block; font-size: 1.12rem; margin-bottom: 2px; }
 
-        /* Website Footer (Hidden in APK/Mobile, shown only on Computer/Chrome Desktop) */
+        /* Website Footer (Hidden in APK/Mobile, shown ONLY on Computer/Chrome Desktop) */
         .site-footer {
             display: none;
             background: var(--navy);
@@ -632,7 +716,7 @@
         /* Print Modes */
         @media print {
             body { background: white; padding: 0; }
-            .top-bar, .app-nav, .container, .hero-header, .no-print, #splash-screen, #toast-container, #login-success-overlay, .site-footer { display: none !important; }
+            .top-bar, .app-nav, .container, .hero-header, .no-print, #splash-screen, #toast-container, #login-success-overlay, #mkyc-confirm-overlay, .site-footer { display: none !important; }
             body.printing-receipt #receipt-modal { display: block !important; position: static; background: white; padding: 0; }
             body.printing-receipt #receipt-modal .modal { box-shadow: none; max-width: 100%; padding: 0; }
             body.printing-list #print-list-area { display: block !important; padding: 16px; }
@@ -660,6 +744,19 @@
     <!-- Global Animated Toast Message Container -->
     <div id="toast-container"></div>
 
+    <!-- Custom Animated Confirm Modal (Replaces ugly browser confirm) -->
+    <div id="mkyc-confirm-overlay">
+        <div class="confirm-box">
+            <div class="confirm-icon-circle">🗑️</div>
+            <div class="confirm-title" id="confirm-title">Are you sure?</div>
+            <div class="confirm-msg" id="confirm-msg">Do you really want to delete this item?</div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-confirm-cancel" onclick="closeConfirmModal(false)">Cancel</button>
+                <button type="button" class="btn-confirm-yes" onclick="closeConfirmModal(true)">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Sticky Header -->
     <div class="top-bar">
         <div class="top-bar-left">
@@ -671,7 +768,7 @@
             <button class="auth-btn" id="lang-toggle-btn" onclick="toggleLanguage()" style="background:rgba(255,255,255,0.14); border:1px solid var(--gold-light); color:var(--gold-light);">ଓଡ଼ିଆ</button>
             <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login</button>
 
-            <!-- 3-Line Hamburger Menu (Shows ONLY on Chrome / Desktop Website) -->
+            <!-- 3-Line Animated Hamburger Menu (Shows ONLY on Chrome / Desktop Website) -->
             <div class="menu-3dot-wrap">
                 <button class="menu-3dot-btn" id="menu-3dot-btn" onclick="toggle3DotMenu(event)" title="Menu" aria-label="Menu">
                     <span class="hamburger-icon">
@@ -1434,20 +1531,38 @@
             applyDarkMode();
         }
 
-        // ===== 3-LINE HAMBURGER MENU (Desktop / Chrome) =====
+        // ===== 3-LINE ANIMATED HAMBURGER MENU (Desktop / Chrome) =====
         function toggle3DotMenu(e) {
             if (e) e.stopPropagation();
             const dd = document.getElementById("menu-3dot-dropdown");
+            const btn = document.getElementById("menu-3dot-btn");
             if (dd) dd.classList.toggle("show");
+            if (btn) btn.classList.toggle("open");
         }
         function close3DotMenu() {
             const dd = document.getElementById("menu-3dot-dropdown");
+            const btn = document.getElementById("menu-3dot-btn");
             if (dd) dd.classList.remove("show");
+            if (btn) btn.classList.remove("open");
         }
         document.addEventListener("click", (e) => {
             const wrap = document.querySelector(".menu-3dot-wrap");
             if (wrap && !wrap.contains(e.target)) close3DotMenu();
         });
+
+        // ===== CUSTOM ANIMATED CONFIRM MODAL =====
+        let confirmCallback = null;
+        function showConfirm(message, title = "Are you sure?", onYes = null) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-msg").textContent = message;
+            confirmCallback = onYes;
+            document.getElementById("mkyc-confirm-overlay").classList.add("show");
+        }
+        function closeConfirmModal(isConfirmed) {
+            document.getElementById("mkyc-confirm-overlay").classList.remove("show");
+            if (isConfirmed && typeof confirmCallback === "function") confirmCallback();
+            confirmCallback = null;
+        }
 
         // ===== FORMAT DATE FROM <input type="date"> =====
         function formatSelectedDate(dateVal) {
@@ -2077,7 +2192,11 @@
             };
             closeEditMemberModal(); saveDB(); showToast("Member details updated!", "success");
         }
-        function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); showToast("Member removed", "info"); } }
+        function delMemberProfile(i) {
+            showConfirm("Do you really want to remove this member?", "Remove Member", () => {
+                db.memberDirectory.splice(i, 1); saveDB(); showToast("Member removed", "info");
+            });
+        }
 
         function fillMemberFromSelect() {
             const val = document.getElementById("p-select-member").value;
@@ -2156,7 +2275,11 @@
             db.payments[i].date = new Date().toLocaleDateString("en-IN");
             closeEditPaymentModal(); saveDB(); showToast("Payment updated!", "success");
         }
-        function delPayment(i) { if (confirm("Delete this payment entry?")) { db.payments.splice(i, 1); saveDB(); showToast("Payment deleted", "info"); } }
+        function delPayment(i) {
+            showConfirm("Do you really want to delete this payment entry?", "Delete Payment", () => {
+                db.payments.splice(i, 1); saveDB(); showToast("Payment deleted", "info");
+            });
+        }
 
         function sendUnpaidReminderWA(name, phone, eventName) {
             const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
@@ -2177,26 +2300,26 @@
             const paidPhones = new Set(db.payments.filter(p => (p.purpose || "Club Contribution").trim() === eventName && p.status === "Approved").map(p => p.phone));
             const unpaidWithEmail = db.memberDirectory.filter(m => !paidPhones.has(m.phone) && m.email && m.email.includes("@"));
             if (!unpaidWithEmail.length) return showToast("No unpaid members with a registered Email ID found for this event.", "warn");
-            if (!confirm(`Send payment reminder email to ${unpaidWithEmail.length} unpaid member(s) for "${eventName}"?`)) return;
-
-            showToast(`Sending alerts to ${unpaidWithEmail.length} member(s)...`, "info", 2500);
-            let sentCount = 0;
-            for (const m of unpaidWithEmail) {
-                try {
-                    const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY,
-                            template_params: {
-                                to_email: m.email.trim().toLowerCase(),
-                                otp_code: `Payment Reminder: Hi ${m.name}, your contribution for "${eventName}" is pending. Please pay soon. - MKYC Sakeni`
-                            }
-                        })
-                    });
-                    if (res.ok) sentCount++;
-                } catch (err) { console.error("Reminder email failed for", m.email, err); }
-            }
-            showToast(`Alert sent to ${sentCount} / ${unpaidWithEmail.length} unpaid member(s)!`, sentCount > 0 ? "success" : "error", 4000);
+            showConfirm(`Send payment reminder email to ${unpaidWithEmail.length} unpaid member(s) for "${eventName}"?`, "Send Email Alert", async () => {
+                showToast(`Sending alerts to ${unpaidWithEmail.length} member(s)...`, "info", 2500);
+                let sentCount = 0;
+                for (const m of unpaidWithEmail) {
+                    try {
+                        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                            method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY,
+                                template_params: {
+                                    to_email: m.email.trim().toLowerCase(),
+                                    otp_code: `Payment Reminder: Hi ${m.name}, your contribution for "${eventName}" is pending. Please pay soon. - MKYC Sakeni`
+                                }
+                            })
+                        });
+                        if (res.ok) sentCount++;
+                    } catch (err) { console.error("Reminder email failed for", m.email, err); }
+                }
+                showToast(`Alert sent to ${sentCount} / ${unpaidWithEmail.length} unpaid member(s)!`, sentCount > 0 ? "success" : "error", 4000);
+            });
         }
 
         function copyUnpaidListWA() {
@@ -2302,7 +2425,11 @@
             document.getElementById("led-proof-file").value = "";
             saveDB(); showToast("Ledger entry saved!", "success");
         }
-        function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); showToast("Entry deleted", "info"); }
+        function delLedgerEntry(i) {
+            showConfirm("Delete this ledger entry?", "Delete Entry", () => {
+                db.ledger.splice(i, 1); saveDB(); showToast("Entry deleted", "info");
+            });
+        }
 
         function renderSlider() {
             const track = document.getElementById("slider-track");
@@ -2525,7 +2652,6 @@
                 <div class="item-box"><div class="item-content"><span class="badge">${e.date}</span><h4 style="font-size:0.94rem;">${e.title}</h4><p style="font-size:0.8rem;color:var(--muted);">${e.meta}</p></div><button class="btn btn-sm btn-danger admin-only" onclick="delEvent(${i})">Delete</button></div>
             `).join("");
 
-            // Executive Committee with Photo support
             document.getElementById("committee-list").innerHTML = db.committee.map((m, i) => {
                 const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(m.name)}&background=0f172a&color=fcd34d`;
                 const photoHtml = m.photo
@@ -2584,7 +2710,11 @@
             currentSlide = db.photos.length - 1;
             saveDB(); showToast("Slide photo added!", "success");
         }
-        function delPhoto(i) { db.photos.splice(i, 1); currentSlide = 0; saveDB(); showToast("Photo deleted", "info"); }
+        function delPhoto(i) {
+            showConfirm("Delete this group slide photo?", "Delete Photo", () => {
+                db.photos.splice(i, 1); currentSlide = 0; saveDB(); showToast("Photo deleted", "info");
+            });
+        }
         async function saveContact() {
             db.contact.address = document.getElementById("edit-address").value;
             db.contact.phone = document.getElementById("edit-phone").value;
@@ -2604,7 +2734,11 @@
             document.getElementById("new-notice-badge").value = ""; document.getElementById("new-notice-text").value = ""; saveDB();
             showToast("Notice posted!", "success");
         }
-        function delNotice(i) { db.notices.splice(i, 1); saveDB(); showToast("Notice deleted", "info"); }
+        function delNotice(i) {
+            showConfirm("Delete this notice?", "Delete Notice", () => {
+                db.notices.splice(i, 1); saveDB(); showToast("Notice deleted", "info");
+            });
+        }
         function addEvent() {
             const date = formatSelectedDate(document.getElementById("new-ev-date").value);
             const title = document.getElementById("new-ev-title").value.trim();
@@ -2614,7 +2748,11 @@
             document.getElementById("new-ev-date").value = ""; document.getElementById("new-ev-title").value = ""; document.getElementById("new-ev-meta").value = ""; saveDB();
             showToast("Event added!", "success");
         }
-        function delEvent(i) { db.events.splice(i, 1); saveDB(); showToast("Event deleted", "info"); }
+        function delEvent(i) {
+            showConfirm("Delete this event?", "Delete Event", () => {
+                db.events.splice(i, 1); saveDB(); showToast("Event deleted", "info");
+            });
+        }
         async function addCommittee() {
             const role = document.getElementById("new-c-role").value.trim();
             const name = document.getElementById("new-c-name").value.trim();
@@ -2629,7 +2767,11 @@
             document.getElementById("new-c-photo-file").value = "";
             saveDB(); showToast("Committee member added!", "success");
         }
-        function delCommittee(i) { db.committee.splice(i, 1); saveDB(); showToast("Committee member removed", "info"); }
+        function delCommittee(i) {
+            showConfirm("Remove this committee member?", "Remove Committee Member", () => {
+                db.committee.splice(i, 1); saveDB(); showToast("Committee member removed", "info");
+            });
+        }
         function submitApplication(e) {
             e.preventDefault();
             db.applications.unshift({
@@ -2640,7 +2782,11 @@
             });
             saveDB(); showToast("Request submitted successfully!", "success"); e.target.reset();
         }
-        function delApp(i) { db.applications.splice(i, 1); saveDB(); showToast("Application cleared", "info"); }
+        function delApp(i) {
+            showConfirm("Clear this application request?", "Clear Application", () => {
+                db.applications.splice(i, 1); saveDB(); showToast("Application cleared", "info");
+            });
+        }
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
