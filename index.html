@@ -171,6 +171,7 @@
         .badge-approved, .badge-income { background: #dcfce7; color: #166534; border-color: #86efac; }
         .badge-pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
         .badge-rejected, .badge-expense { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .badge-blood { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
 
         /* Day-wise Payment Summary & Unpaid Tracker */
         .day-summary-bar {
@@ -188,9 +189,10 @@
         .unpaid-chip {
             display: inline-flex; align-items: center; gap: 4px;
             background: white; border: 1px solid #fecaca; color: #991b1b;
-            font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 16px;
-            margin: 2px;
+            font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 16px;
+            margin: 3px; cursor: pointer; text-decoration: none;
         }
+        .unpaid-chip:hover { background: #fee2e2; }
 
         /* Search & Filter */
         .search-input {
@@ -283,7 +285,8 @@
         /* Status Bars & Admin Panels */
         .status-bar {
             display: none; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px;
-            justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700;
+            justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            font-size: 0.8rem; font-weight: 700;
         }
         .admin-bar { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
         .member-bar { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
@@ -311,6 +314,10 @@
         .role-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
         .role-tab { flex: 1; padding: 8px; border: none; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
         .role-tab.active { background: white; color: var(--saffron-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .link-btn {
+            background: none; border: none; color: var(--saffron-dark); font-size: 0.78rem;
+            font-weight: 700; cursor: pointer; text-decoration: underline; padding: 4px 0; display: inline-block;
+        }
 
         /* Premium Official PDF Payment Receipt */
         .receipt-paper {
@@ -465,7 +472,10 @@
             </div>
             <div class="status-bar member-bar">
                 <span>👤 Member (<span id="member-phone-label"></span>)</span>
-                <button class="btn btn-sm btn-navy" onclick="logoutUser()">Logout</button>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn btn-sm btn-gold" onclick="openChangePasswordModal()">🔑 Change Pass</button>
+                    <button class="btn btn-sm btn-navy" onclick="logoutUser()">Logout</button>
+                </div>
             </div>
 
             <div class="slider-card">
@@ -486,7 +496,7 @@
 
             <div class="stats-grid">
                 <div class="stat-card saffron"><div class="stat-val" id="disp-members-count">0</div><div class="stat-label">Members</div></div>
-                <div class="stat-card navy"><div class="stat-val" id="disp-balance">₹0</div><div class="stat-label">Net Balance</div></div>
+                <div class="stat-card navy"><div class="stat-val" id="disp-balance">🔒</div><div class="stat-label">Net Balance</div></div>
                 <div class="stat-card purple"><div class="stat-val" id="disp-events-count">0</div><div class="stat-label">Events</div></div>
             </div>
 
@@ -512,7 +522,7 @@
         </div>
     </div>
 
-    <!-- 2. SEPARATE MEMBERS SECTION -->
+    <!-- 2. SEPARATE MEMBERS SECTION (with Blood Group Directory) -->
     <div id="members-sec" class="section">
         <div class="container">
             <div class="card lock-wrapper-members">
@@ -526,11 +536,24 @@
 
             <div class="card unlocked-wrapper-members" style="display:none;">
                 <div class="card-header">
-                    <h2>👥 Club Members Directory</h2>
+                    <h2>👥 Club Members & Blood Group Directory</h2>
                     <span style="font-size:0.8rem; color:var(--muted);">Total: <strong id="mem-dir-count">0</strong></span>
                 </div>
 
-                <input type="text" id="mem-search" class="search-input" placeholder="🔍 Search member by name, phone, or role..." oninput="render()">
+                <div style="display:grid; grid-template-columns: 1fr 125px; gap:8px; margin-bottom:10px;">
+                    <input type="text" id="mem-search" class="search-input" style="margin-bottom:0;" placeholder="🔍 Search name, phone, role..." oninput="render()">
+                    <select id="mem-blood-filter" class="search-input" style="margin-bottom:0;" onchange="render()">
+                        <option value="All">🩸 All Blood</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
                 <div class="dir-grid" id="members-dir-list"></div>
 
                 <div class="admin-panel-box">
@@ -549,12 +572,27 @@
                                 <option value="Other">Other</option>
                             </select>
                         </div>
-                        <div class="form-group"><input type="text" id="m-new-pass" placeholder="Password (default: mkyc1234)"></div>
+                        <div class="form-group">
+                            <select id="m-new-blood">
+                                <option value="">Blood Group (Optional)</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group" id="m-new-role-other-box" style="display:none;">
                         <input type="text" id="m-new-role-other" placeholder="Enter Custom Role">
                     </div>
-                    <div class="form-group"><input type="date" id="m-new-joined" placeholder="Joined Date (optional)"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group"><input type="text" id="m-new-pass" placeholder="Password (default: mkyc1234)"></div>
+                        <div class="form-group"><input type="date" id="m-new-joined" placeholder="Joined Date (optional)"></div>
+                    </div>
                     <div class="form-group">
                         <label>Select Photo (Optional):</label>
                         <input type="file" id="m-new-photo-file" accept="image/*">
@@ -565,14 +603,14 @@
         </div>
     </div>
 
-    <!-- 3. SEPARATE PAYMENTS SECTION -->
+    <!-- 3. SEPARATE PAYMENTS SECTION (with CSV Export & WhatsApp Reminder) -->
     <div id="payments-sec" class="section">
         <div class="container">
             <div class="card lock-wrapper-payments">
                 <div class="lock-box">
                     <span class="lock-icon">🔒</span>
                     <h3>Registered Members & Admin Only</h3>
-                    <p>Login to view payments, submit payment, share on WhatsApp, and download PDF receipts.</p>
+                    <p>Login to view payments, submit payment, share on WhatsApp, and download PDF/Excel receipts.</p>
                     <button class="btn btn-sm" onclick="openLoginModal()">Login Now</button>
                 </div>
             </div>
@@ -580,7 +618,10 @@
             <div class="card unlocked-wrapper-payments" style="display:none;">
                 <div class="card-header">
                     <h2>🧾 Payments & Approvals</h2>
-                    <button class="btn btn-sm btn-navy no-print" onclick="printFullList()">🖨️ Print List</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+                        <button class="btn btn-sm btn-green" onclick="exportPaymentsCSV()">📥 Excel / CSV</button>
+                        <button class="btn btn-sm btn-navy" onclick="printFullList()">🖨️ Print List</button>
+                    </div>
                 </div>
 
                 <!-- Day / Festival Selector -->
@@ -607,9 +648,9 @@
                     </div>
                 </div>
 
-                <!-- Who Has Not Paid Yet for Selected Day -->
+                <!-- Who Has Not Paid Yet for Selected Day + WhatsApp Reminder -->
                 <div id="unpaid-members-box" class="unpaid-box" style="display:none;">
-                    <div class="unpaid-title">⚠️ Unpaid Members for this Event:</div>
+                    <div class="unpaid-title">⚠️ Unpaid Members (Tap a name to send WhatsApp Reminder):</div>
                     <div id="unpaid-members-list"></div>
                 </div>
 
@@ -694,11 +735,23 @@
         </div>
     </div>
 
-    <!-- 4. INCOME & EXPENSE LEDGER SECTION -->
+    <!-- 4. INCOME & EXPENSE LEDGER SECTION (Locked: Members & Admin Only) -->
     <div id="ledger" class="section">
         <div class="container">
-            <div class="card">
-                <div class="card-header"><h2>📊 Income & Expense Ledger (Hisab)</h2></div>
+            <div class="card lock-wrapper-ledger">
+                <div class="lock-box">
+                    <span class="lock-icon">🔒</span>
+                    <h3>Registered Members & Admin Only</h3>
+                    <p>Login with Mobile Number, Password & Email OTP to view club Income, Expense & Balance.</p>
+                    <button class="btn btn-sm" onclick="openLoginModal()">Login Now</button>
+                </div>
+            </div>
+
+            <div class="card unlocked-wrapper-ledger" style="display:none;">
+                <div class="card-header">
+                    <h2>📊 Income & Expense Ledger (Hisab)</h2>
+                    <button class="btn btn-sm btn-green no-print" onclick="exportLedgerCSV()">📥 Excel / CSV</button>
+                </div>
                 <div class="ledger-summary">
                     <div class="ledger-box inc">
                         <div class="l-val" id="led-total-inc">₹0</div>
@@ -730,6 +783,10 @@
                     </div>
                     <div class="form-group"><input type="text" id="led-title" placeholder="Title (e.g. Cricket Trophy / Donation)"></div>
                     <div class="form-group"><input type="text" id="led-date" placeholder="Date (optional, default today)"></div>
+                    <div class="form-group">
+                        <label>🧾 Bill / Proof Photo (Optional):</label>
+                        <input type="file" id="led-proof-file" accept="image/*">
+                    </div>
                     <button class="btn btn-sm btn-navy" onclick="addLedgerEntry()">+ Save Entry</button>
                 </div>
             </div>
@@ -819,7 +876,7 @@
         </div>
     </div>
 
-    <!-- Combined Login Modal (Mobile + Password + Email OTP + Show/Hide Eye Icon + Daily Reset) -->
+    <!-- Combined Login Modal (Mobile + Password + Email OTP + Forgot Password + Eye Icon + Daily Reset) -->
     <div class="modal-overlay" id="login-modal">
         <div class="modal">
             <h3>🔐 MKYC Secure Login</h3>
@@ -841,6 +898,9 @@
                         <span id="toggle-pass-icon" onclick="togglePasswordVisibility()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.1rem; user-select: none;">👁️</span>
                     </div>
                 </div>
+                <div style="text-align:right; margin-bottom:8px;" id="forgot-pass-row">
+                    <button type="button" class="link-btn" onclick="openForgotStep()">Forgot Password?</button>
+                </div>
                 <p id="pass-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
                 <button type="button" class="btn btn-green" id="btn-verify-send-otp" onclick="verifyPasswordAndSendOTP()">Verify & Send Email OTP</button>
             </div>
@@ -848,9 +908,8 @@
             <!-- Step 2: Email OTP Verification -->
             <div id="step-otp" style="display:none;">
                 <p style="font-size:0.8rem; color:var(--success); font-weight:600; margin-bottom:8px; text-align:center;">
-    ✅ OTP has been sent to your registered email!
-</p>
-
+                    ✅ OTP has been sent to your registered email!
+                </p>
                 <div class="form-group">
                     <label>Enter 4-Digit Email OTP</label>
                     <input type="text" id="login-otp" maxlength="4" placeholder="Enter 4-digit OTP">
@@ -860,7 +919,62 @@
                 <button type="button" class="btn btn-navy" style="margin-top:8px; background:#64748b;" onclick="resetLoginStep()">Back</button>
             </div>
 
+            <!-- Step 3: Forgot Password (Member OTP Reset) -->
+            <div id="step-forgot" style="display:none;">
+                <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px; text-align:center;">
+                    Reset your member password via registered Email OTP.
+                </p>
+                <div id="forgot-send-box">
+                    <div class="form-group">
+                        <label>Registered Member Mobile Number</label>
+                        <input type="tel" id="forgot-phone" maxlength="10" placeholder="Enter 10-digit mobile number">
+                    </div>
+                    <p id="forgot-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
+                    <button type="button" class="btn btn-gold" id="btn-forgot-send" onclick="sendForgotOTP()">Send Reset OTP</button>
+                </div>
+                <div id="forgot-verify-box" style="display:none;">
+                    <p style="font-size:0.8rem; color:var(--success); font-weight:600; margin-bottom:8px; text-align:center;">
+                        ✅ Reset OTP sent to your registered email!
+                    </p>
+                    <div class="form-group">
+                        <label>Enter 4-Digit OTP</label>
+                        <input type="text" id="forgot-otp" maxlength="4" placeholder="Enter 4-digit OTP">
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="forgot-new-pass" placeholder="Enter new password (min 4 chars)">
+                    </div>
+                    <p id="forgot-reset-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
+                    <button type="button" class="btn btn-green" onclick="confirmForgotReset()">Reset Password</button>
+                </div>
+                <button type="button" class="btn btn-navy" style="margin-top:8px; background:#64748b;" onclick="resetLoginStep()">Back to Login</button>
+            </div>
+
             <button type="button" class="btn btn-navy" style="margin-top:10px;" onclick="closeLoginModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Change Password Modal (For Logged-in Members) -->
+    <div class="modal-overlay" id="change-pass-modal">
+        <div class="modal">
+            <h3>🔑 Change My Password</h3>
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" id="cp-old-pass" placeholder="Enter current password">
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="cp-new-pass" placeholder="Enter new password (min 4 chars)">
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="cp-confirm-pass" placeholder="Re-enter new password">
+            </div>
+            <p id="cp-err" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;"></p>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-green" onclick="saveMyNewPassword()">Save Password</button>
+                <button type="button" class="btn btn-navy" onclick="closeChangePasswordModal()">Cancel</button>
+            </div>
         </div>
     </div>
 
@@ -873,14 +987,30 @@
             <div class="form-group"><label>Mobile Number</label><input type="tel" id="edit-mem-phone" maxlength="10"></div>
             <div class="form-group"><label>Email ID (for OTP)</label><input type="email" id="edit-mem-email"></div>
             <div class="form-group"><label>Password</label><input type="text" id="edit-mem-pass" placeholder="Default: mkyc1234"></div>
-            <div class="form-group">
-                <label>Role</label>
-                <select id="edit-mem-role" onchange="toggleOtherRole('edit-mem-role', 'edit-mem-role-other')">
-                    <option value="Youth Member">Youth Member</option>
-                    <option value="Secretary">Secretary</option>
-                    <option value="President">President</option>
-                    <option value="Other">Other</option>
-                </select>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="edit-mem-role" onchange="toggleOtherRole('edit-mem-role', 'edit-mem-role-other')">
+                        <option value="Youth Member">Youth Member</option>
+                        <option value="Secretary">Secretary</option>
+                        <option value="President">President</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Blood Group</label>
+                    <select id="edit-mem-blood">
+                        <option value="">Not Set</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group" id="edit-mem-role-other-box" style="display:none;">
                 <label>Custom Role</label>
@@ -933,11 +1063,11 @@
         </div>
     </div>
 
-    <!-- Payment Screenshot Viewer Modal -->
+    <!-- Payment Screenshot / Expense Bill Viewer Modal -->
     <div class="modal-overlay" id="screenshot-modal">
         <div class="modal" style="text-align:center;">
-            <h3>🖼️ Payment Proof / Screenshot</h3>
-            <img id="ss-preview-img" src="" alt="Payment Screenshot" style="width:100%; max-height:420px; object-fit:contain; border:2px solid var(--border); border-radius:10px; margin-bottom:12px; background:#f8fafc;">
+            <h3 id="ss-modal-title">🖼️ Payment Proof / Screenshot</h3>
+            <img id="ss-preview-img" src="" alt="Proof Image" style="width:100%; max-height:420px; object-fit:contain; border:2px solid var(--border); border-radius:10px; margin-bottom:12px; background:#f8fafc;">
             <button type="button" class="btn btn-navy" onclick="closeScreenshotModal()">Close</button>
         </div>
     </div>
@@ -1031,9 +1161,9 @@
                 { badge: "MEETING", text: "Monthly meeting this Sunday at 8:30 AM at the club office." }
             ],
             memberDirectory: [
-                { name: "Subham Mohanty", phone: "9876543210", email: "", password: "", role: "President", joined: "2018", photo: "" },
-                { name: "Bikash Das", phone: "6370728974", email: "maakhambeswariyouthclub@gmail.com", password: "", role: "Youth Member", joined: "2020", photo: "" },
-                { name: "Chandan Sahoo", phone: "9988776655", email: "", password: "", role: "Youth Member", joined: "2022", photo: "" }
+                { name: "Subham Mohanty", phone: "9876543210", email: "", password: "", role: "President", bloodGroup: "O+", joined: "2018", photo: "" },
+                { name: "Bikash Das", phone: "6370728974", email: "maakhambeswariyouthclub@gmail.com", password: "", role: "Youth Member", bloodGroup: "B+", joined: "2020", photo: "" },
+                { name: "Chandan Sahoo", phone: "9988776655", email: "", password: "", role: "Youth Member", bloodGroup: "A+", joined: "2022", photo: "" }
             ],
             payments: [
                 { name: "Subham Mohanty", phone: "9876543210", purpose: "Annual Club Contribution", mode: "UPI", amount: 500, status: "Approved", screenshot: "", note: "", date: "22 Dec 2026" },
@@ -1041,8 +1171,8 @@
                 { name: "Chandan Sahoo", phone: "9988776655", purpose: "Cricket Fund", mode: "UPI", amount: 300, status: "Rejected", screenshot: "", note: "Screenshot unclear", date: "18 Dec 2026" }
             ],
             ledger: [
-                { type: "Income", title: "Village Sponsor Donation", amount: 2500, date: "15 Dec 2026" },
-                { type: "Expense", title: "Cricket Ground & Banner", amount: 1200, date: "19 Dec 2026" }
+                { type: "Income", title: "Village Sponsor Donation", amount: 2500, date: "15 Dec 2026", proof: "" },
+                { type: "Expense", title: "Cricket Ground & Banner", amount: 1200, date: "19 Dec 2026", proof: "" }
             ],
             events: [
                 { date: "10 Jan", title: "Maa Khambeswari Cricket Cup", meta: "Venue: Club Ground | 8:00 AM" },
@@ -1060,6 +1190,8 @@
         let currentUser = JSON.parse(localStorage.getItem("mkycUser")) || null;
         let selectedRole = "member";
         let generatedOTP = "";
+        let forgotOTP = "";
+        let forgotPhoneTarget = "";
         let pendingEmail = "";
         let pendingPhone = "";
         let currentSlide = 0;
@@ -1174,7 +1306,15 @@
         function viewScreenshot(i) {
             const p = db.payments[i];
             if (!p || !p.screenshot) return;
+            document.getElementById("ss-modal-title").textContent = "🖼️ Payment Proof / Screenshot";
             document.getElementById("ss-preview-img").src = p.screenshot;
+            document.getElementById("screenshot-modal").classList.add("show");
+        }
+        function viewLedgerProof(i) {
+            const l = db.ledger[i];
+            if (!l || !l.proof) return;
+            document.getElementById("ss-modal-title").textContent = `🧾 Bill Proof: ${l.title}`;
+            document.getElementById("ss-preview-img").src = l.proof;
             document.getElementById("screenshot-modal").classList.add("show");
         }
         function closeScreenshotModal() {
@@ -1198,7 +1338,7 @@
             localStorage.setItem("mkycTrustedDevicesV2", JSON.stringify(trustedMap));
         }
 
-        // ===== LOGIN MODAL CONTROLS + EYE ICON =====
+        // ===== LOGIN MODAL CONTROLS + EYE ICON + FORGOT PASSWORD =====
         function togglePasswordVisibility() {
             const passInput = document.getElementById("login-password");
             const icon = document.getElementById("toggle-pass-icon");
@@ -1217,6 +1357,7 @@
             document.getElementById("pass-phone-label").textContent = role === "admin"
                 ? "Admin Mobile Number"
                 : "Registered Member Mobile Number";
+            document.getElementById("forgot-pass-row").style.display = role === "member" ? "block" : "none";
             resetLoginStep();
         }
         function openLoginModal() {
@@ -1230,11 +1371,139 @@
         function resetLoginStep() {
             document.getElementById("step-credentials").style.display = "block";
             document.getElementById("step-otp").style.display = "none";
+            document.getElementById("step-forgot").style.display = "none";
+            document.getElementById("forgot-send-box").style.display = "block";
+            document.getElementById("forgot-verify-box").style.display = "none";
             document.getElementById("pass-err").style.display = "none";
             document.getElementById("otp-err").style.display = "none";
+            document.getElementById("forgot-err").style.display = "none";
+            document.getElementById("forgot-reset-err").style.display = "none";
             document.getElementById("login-otp").value = "";
             document.getElementById("login-password").type = "password";
             document.getElementById("toggle-pass-icon").textContent = "👁️";
+        }
+        function openForgotStep() {
+            document.getElementById("step-credentials").style.display = "none";
+            document.getElementById("step-otp").style.display = "none";
+            document.getElementById("step-forgot").style.display = "block";
+            document.getElementById("forgot-phone").value = document.getElementById("login-phone").value.trim();
+        }
+
+        async function sendForgotOTP() {
+            const phone = document.getElementById("forgot-phone").value.trim();
+            const errEl = document.getElementById("forgot-err");
+            const btn = document.getElementById("btn-forgot-send");
+            if (!/^\d{10}$/.test(phone)) {
+                errEl.textContent = "Enter a valid 10-digit registered mobile number.";
+                errEl.style.display = "block";
+                return;
+            }
+            const mem = db.memberDirectory.find(m => m.phone === phone);
+            if (!mem) {
+                errEl.textContent = "This mobile number is not registered!";
+                errEl.style.display = "block";
+                return;
+            }
+            if (!mem.email || !mem.email.includes("@")) {
+                errEl.textContent = "No Email ID is registered for this member. Contact Admin.";
+                errEl.style.display = "block";
+                return;
+            }
+            errEl.style.display = "none";
+            forgotPhoneTarget = phone;
+            forgotOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            btn.textContent = "Sending OTP...";
+            btn.disabled = true;
+            try {
+                const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        service_id: EMAILJS_SERVICE_ID,
+                        template_id: EMAILJS_TEMPLATE_ID,
+                        user_id: EMAILJS_PUBLIC_KEY,
+                        template_params: {
+                            to_email: mem.email.trim().toLowerCase(),
+                            otp_code: forgotOTP
+                        }
+                    })
+                });
+                if (!res.ok) throw new Error(await res.text() || "HTTP " + res.status);
+                document.getElementById("forgot-send-box").style.display = "none";
+                document.getElementById("forgot-verify-box").style.display = "block";
+            } catch (e) {
+                errEl.textContent = "Error sending OTP: " + (e.message || e);
+                errEl.style.display = "block";
+            } finally {
+                btn.textContent = "Send Reset OTP";
+                btn.disabled = false;
+            }
+        }
+
+        function confirmForgotReset() {
+            const otpVal = document.getElementById("forgot-otp").value.trim();
+            const newPass = document.getElementById("forgot-new-pass").value.trim();
+            const errEl = document.getElementById("forgot-reset-err");
+            if (otpVal !== forgotOTP || !forgotOTP) {
+                errEl.textContent = "Invalid OTP! Please check your email.";
+                errEl.style.display = "block";
+                return;
+            }
+            if (newPass.length < 4) {
+                errEl.textContent = "Password must be at least 4 characters.";
+                errEl.style.display = "block";
+                return;
+            }
+            const idx = db.memberDirectory.findIndex(m => m.phone === forgotPhoneTarget);
+            if (idx === -1) return;
+            db.memberDirectory[idx].password = newPass;
+            forgotOTP = "";
+            saveDB();
+            alert("Password reset successfully! Please login with your new password.");
+            resetLoginStep();
+            document.getElementById("login-phone").value = forgotPhoneTarget;
+            document.getElementById("login-password").value = "";
+        }
+
+        // ===== CHANGE PASSWORD (LOGGED-IN MEMBER) =====
+        function openChangePasswordModal() {
+            document.getElementById("cp-old-pass").value = "";
+            document.getElementById("cp-new-pass").value = "";
+            document.getElementById("cp-confirm-pass").value = "";
+            document.getElementById("cp-err").style.display = "none";
+            document.getElementById("change-pass-modal").classList.add("show");
+        }
+        function closeChangePasswordModal() {
+            document.getElementById("change-pass-modal").classList.remove("show");
+        }
+        function saveMyNewPassword() {
+            if (!currentUser || currentUser.role !== "member") return;
+            const oldP = document.getElementById("cp-old-pass").value;
+            const newP = document.getElementById("cp-new-pass").value.trim();
+            const confP = document.getElementById("cp-confirm-pass").value.trim();
+            const errEl = document.getElementById("cp-err");
+            const idx = db.memberDirectory.findIndex(m => m.phone === currentUser.phone);
+            if (idx === -1) return;
+            const expectedOld = db.memberDirectory[idx].password || DEFAULT_MEMBER_PASS;
+            if (oldP !== expectedOld) {
+                errEl.textContent = "Current password is incorrect!";
+                errEl.style.display = "block";
+                return;
+            }
+            if (newP.length < 4) {
+                errEl.textContent = "New password must be at least 4 characters.";
+                errEl.style.display = "block";
+                return;
+            }
+            if (newP !== confP) {
+                errEl.textContent = "New password and confirm password do not match!";
+                errEl.style.display = "block";
+                return;
+            }
+            db.memberDirectory[idx].password = newP;
+            saveDB();
+            closeChangePasswordModal();
+            alert("Password updated successfully!");
         }
 
         // ===== STEP 1: CHECK MOBILE + PASSWORD -> SKIP OTP IF TRUSTED TODAY =====
@@ -1313,7 +1582,7 @@
                     const errText = await res.text();
                     throw new Error(errText || "HTTP " + res.status);
                 }
-                
+
                 document.getElementById("step-credentials").style.display = "none";
                 document.getElementById("step-otp").style.display = "block";
             } catch (e) {
@@ -1359,25 +1628,27 @@
             return val;
         }
 
-        // Members CRUD
+        // Members CRUD (with Blood Group)
         async function addMemberProfile() {
             const name = document.getElementById("m-new-name").value.trim();
             const phone = document.getElementById("m-new-phone").value.trim();
             const email = document.getElementById("m-new-email").value.trim();
             const role = getSelectedRole("m-new-role", "m-new-role-other");
+            const bloodGroup = document.getElementById("m-new-blood").value;
             const password = document.getElementById("m-new-pass").value.trim();
             const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
             const file = document.getElementById("m-new-photo-file").files[0];
 
             if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
             const photo = file ? await compressImage(file, 300, 0.7) : "";
-            db.memberDirectory.push({ name, phone, email, password, role, joined, photo });
+            db.memberDirectory.push({ name, phone, email, password, role, bloodGroup, joined, photo });
 
             document.getElementById("m-new-name").value = "";
             document.getElementById("m-new-phone").value = "";
             document.getElementById("m-new-email").value = "";
             document.getElementById("m-new-role").value = "Youth Member";
             document.getElementById("m-new-role-other").value = "";
+            document.getElementById("m-new-blood").value = "";
             toggleOtherRole("m-new-role", "m-new-role-other");
             document.getElementById("m-new-pass").value = "";
             document.getElementById("m-new-joined").value = "";
@@ -1391,6 +1662,7 @@
             document.getElementById("edit-mem-phone").value = m.phone;
             document.getElementById("edit-mem-email").value = m.email || "";
             document.getElementById("edit-mem-pass").value = m.password || "";
+            document.getElementById("edit-mem-blood").value = m.bloodGroup || "";
 
             const presetRoles = ["Youth Member", "Secretary", "President"];
             if (presetRoles.includes(m.role)) {
@@ -1421,6 +1693,7 @@
                 email: document.getElementById("edit-mem-email").value.trim(),
                 password: document.getElementById("edit-mem-pass").value.trim(),
                 role,
+                bloodGroup: document.getElementById("edit-mem-blood").value,
                 joined: document.getElementById("edit-mem-joined").value.trim(),
                 photo
             };
@@ -1513,6 +1786,47 @@
         }
         function delPayment(i) { if (confirm("Delete this payment entry?")) { db.payments.splice(i, 1); saveDB(); } }
 
+        // ===== WHATSAPP REMINDER FOR UNPAID MEMBERS =====
+        function sendUnpaidReminderWA(name, phone, eventName) {
+            const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
+            if (cleanPhone.length !== 10) return alert("No valid 10-digit mobile number!");
+            const msg =
+                `🙏 *MAA KHAMBESWARI YOUTH CLUB (SAKENI)*\n` +
+                `Hi *${name}*,\n\n` +
+                `This is a gentle reminder regarding your pending contribution for *${eventName}*.\n` +
+                `Please pay via UPI/Cash and submit the entry in our club portal at your earliest convenience.\n\n` +
+                `Thank you for your support!\n_Unity • Service • Youth Empowerment_`;
+            window.location.href = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(msg)}`;
+        }
+
+        // ===== CSV / EXCEL REPORT EXPORT =====
+        function downloadCSV(filename, rows) {
+            const csvContent = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        function exportPaymentsCSV() {
+            const rows = [["Date", "Member Name", "Mobile", "Purpose", "Mode", "Status", "Amount (INR)", "Note"]];
+            (db.payments || []).forEach(p => {
+                rows.push([p.date || "", p.name || "", p.phone || "", p.purpose || "", p.mode || "", p.status || "", p.amount || 0, p.note || ""]);
+            });
+            downloadCSV(`MKYC_Payments_${getTodayKey()}.csv`, rows);
+        }
+        function exportLedgerCSV() {
+            const rows = [["Date", "Type", "Title", "Amount (INR)"]];
+            const approvedPay = db.payments.filter(p => p.status === "Approved").reduce((s, p) => s + (Number(p.amount) || 0), 0);
+            rows.push([new Date().toLocaleDateString("en-IN"), "Income", "Approved Member Payments (Total)", approvedPay]);
+            (db.ledger || []).forEach(l => {
+                rows.push([l.date || "", l.type || "", l.title || "", l.amount || 0]);
+            });
+            downloadCSV(`MKYC_Hisab_${getTodayKey()}.csv`, rows);
+        }
+
         // Receipts & Direct WhatsApp Share Link
         function openReceipt(i) {
             activeReceiptIdx = i;
@@ -1591,16 +1905,20 @@
             navigator.clipboard.writeText(upi).then(() => alert("UPI ID copied: " + upi));
         }
 
-        function addLedgerEntry() {
+        // ===== LEDGER CRUD (with Bill / Proof Photo) =====
+        async function addLedgerEntry() {
             const type = document.getElementById("led-type").value;
             const amount = Number(document.getElementById("led-amount").value) || 0;
             const title = document.getElementById("led-title").value.trim();
             const date = document.getElementById("led-date").value.trim() || new Date().toLocaleDateString("en-IN");
+            const proofFile = document.getElementById("led-proof-file").files[0];
             if (!title || amount <= 0) return alert("Enter valid title and amount.");
-            db.ledger.unshift({ type, title, amount, date });
+            const proof = proofFile ? await compressImage(proofFile, 650, 0.65) : "";
+            db.ledger.unshift({ type, title, amount, date, proof });
             document.getElementById("led-title").value = "";
             document.getElementById("led-amount").value = "";
             document.getElementById("led-date").value = "";
+            document.getElementById("led-proof-file").value = "";
             saveDB();
         }
         function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); }
@@ -1642,7 +1960,7 @@
 
             document.getElementById("disp-members-count").textContent = db.memberDirectory.length;
             document.getElementById("mem-dir-count").textContent = db.memberDirectory.length;
-            document.getElementById("disp-balance").textContent = "₹" + netBal.toLocaleString("en-IN");
+            document.getElementById("disp-balance").textContent = currentUser ? ("₹" + netBal.toLocaleString("en-IN")) : "🔒";
             document.getElementById("disp-events-count").textContent = db.events.length;
 
             document.getElementById("led-member-inc").textContent = "₹" + approvedPay.toLocaleString("en-IN");
@@ -1670,6 +1988,8 @@
             document.querySelector(".unlocked-wrapper-members").style.display = currentUser ? "block" : "none";
             document.querySelector(".lock-wrapper-payments").style.display = currentUser ? "none" : "block";
             document.querySelector(".unlocked-wrapper-payments").style.display = currentUser ? "block" : "none";
+            document.querySelector(".lock-wrapper-ledger").style.display = currentUser ? "none" : "block";
+            document.querySelector(".unlocked-wrapper-ledger").style.display = currentUser ? "block" : "none";
 
             const memberPayNote = document.getElementById("member-pay-note");
             if (currentUser && currentUser.role === "member") {
@@ -1684,9 +2004,12 @@
             }
 
             const mq = (document.getElementById("mem-search")?.value || "").trim().toLowerCase();
-            const filteredMembers = db.memberDirectory.map((m, idx) => ({ ...m, idx })).filter(m =>
-                !mq || m.name.toLowerCase().includes(mq) || m.phone.includes(mq) || (m.role || "").toLowerCase().includes(mq)
-            );
+            const bf = document.getElementById("mem-blood-filter")?.value || "All";
+            const filteredMembers = db.memberDirectory.map((m, idx) => ({ ...m, idx })).filter(m => {
+                const matchText = !mq || m.name.toLowerCase().includes(mq) || m.phone.includes(mq) || (m.role || "").toLowerCase().includes(mq);
+                const matchBlood = bf === "All" || (m.bloodGroup || "") === bf;
+                return matchText && matchBlood;
+            });
             document.getElementById("members-dir-list").innerHTML = filteredMembers.length ? filteredMembers.map(m => {
                 const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(m.name)}&background=0f172a&color=fcd34d`;
                 const avatar = fixImgUrl(m.photo, fallbackAvatar);
@@ -1695,7 +2018,10 @@
                         <img src="${avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}';" class="dir-photo" alt="${m.name}">
                         <div class="dir-info">
                             <div class="dir-name">${m.name}</div>
-                            <span class="badge" style="margin:3px 0;">${m.role || "Youth Member"}</span>
+                            <div style="display:flex; gap:4px; flex-wrap:wrap; margin:3px 0;">
+                                <span class="badge" style="margin:0;">${m.role || "Youth Member"}</span>
+                                ${m.bloodGroup ? `<span class="badge badge-blood" style="margin:0;">🩸 ${m.bloodGroup}</span>` : ""}
+                            </div>
                             <div class="dir-meta">📞 ${m.phone}</div>
                             ${m.email ? `<div class="dir-meta">✉️ ${m.email}</div>` : ""}
                             <div class="dir-meta">Joined: ${m.joined || "N/A"}</div>
@@ -1737,7 +2063,7 @@
             if (currentDayFilter !== "All" && unpaidMembers.length > 0) {
                 unpaidBox.style.display = "block";
                 document.getElementById("unpaid-members-list").innerHTML = unpaidMembers.map(m =>
-                    `<span class="unpaid-chip">${m.name} (${m.phone})</span>`
+                    `<span class="unpaid-chip" onclick="sendUnpaidReminderWA('${m.name.replace(/'/g, "\\'")}', '${m.phone}', '${currentDayFilter.replace(/'/g, "\\'")}')">💬 ${m.name} (${m.phone})</span>`
                 ).join("");
             } else {
                 unpaidBox.style.display = "none";
@@ -1785,6 +2111,7 @@
                         <span class="badge ${l.type === 'Income' ? 'badge-income' : 'badge-expense'}">${l.type}</span>
                         <h4 style="font-size:0.92rem; color:var(--navy);">${l.title}</h4>
                         <p style="font-size:0.76rem; color:var(--muted);">${l.date}</p>
+                        ${l.proof ? `<button class="btn btn-sm btn-gold" style="margin-top:5px;" onclick="viewLedgerProof(${i})">🧾 View Bill</button>` : ""}
                     </div>
                     <div style="text-align:right;">
                         <div style="font-weight:800; font-size:0.95rem; color:${l.type === 'Income' ? 'var(--success)' : 'var(--danger)'};">
