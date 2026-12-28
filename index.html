@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="MKYC Sakeni">
     <link rel="manifest" href="manifest.json">
+    <link rel="preload" as="image" href="photo.png">
     <title>MAA KHAMBESWARI YOUTH CLUB - Sakeni Official</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -47,7 +48,7 @@
         #splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
         .splash-logo {
             width: 132px; height: 132px; border-radius: 50%; object-fit: contain;
-            background: white; border: 4px solid var(--gold-light);
+            background: transparent; border: 4px solid var(--gold-light);
             box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.75);
             animation: logoZoom 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
                        logoPulse 1.5s infinite 0.9s;
@@ -64,6 +65,144 @@
         @keyframes logoZoom { 0% { transform: scale(0.2) rotate(-180deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
         @keyframes logoPulse { 0% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.75); } 70% { box-shadow: 0 0 0 24px rgba(252, 211, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0); } }
         @keyframes textFadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Login Success Animation Overlay */
+        #login-success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        #login-success-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        .success-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            border: 4px solid #86efac;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: popIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+                       pulseGreen 1.2s infinite 0.55s;
+        }
+        .success-check {
+            font-size: 3rem;
+            color: white;
+            font-weight: 900;
+            animation: checkScale 0.45s ease 0.2s backwards;
+        }
+        .success-title {
+            margin-top: 18px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #86efac;
+            letter-spacing: 0.5px;
+        }
+        .success-sub {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes checkScale {
+            0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 22px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Stylish Animated Toast Notifications */
+        #toast-container {
+            position: fixed;
+            top: calc(18px + max(24px, env(safe-area-inset-top)));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 92%;
+            max-width: 390px;
+            pointer-events: none;
+        }
+        .mkyc-toast {
+            pointer-events: auto;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1.5px solid #fcd34d;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+            font-size: 0.84rem;
+            font-weight: 600;
+            line-height: 1.35;
+            animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .mkyc-toast.hide {
+            animation: toastSlideOut 0.35s ease forwards;
+        }
+        .mkyc-toast.success { border-color: #4ade80; background: linear-gradient(135deg, #064e3b, #0f172a); }
+        .mkyc-toast.error   { border-color: #f87171; background: linear-gradient(135deg, #7f1d1d, #0f172a); }
+        .mkyc-toast.warn    { border-color: #fbbf24; background: linear-gradient(135deg, #78350f, #0f172a); }
+        .mkyc-toast.info    { border-color: #60a5fa; background: linear-gradient(135deg, #1e3a8a, #0f172a); }
+        .toast-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            animation: toastPop 0.45s ease;
+        }
+        .toast-msg { flex: 1; word-break: break-word; }
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            animation: toastBar 3.2s linear forwards;
+        }
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateY(-28px) scale(0.92); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastSlideOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to   { opacity: 0; transform: translateY(-20px) scale(0.92); }
+        }
+        @keyframes toastPop {
+            0% { transform: scale(0.3) rotate(-25deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        @keyframes toastBar {
+            from { width: 100%; }
+            to   { width: 0%; }
+        }
 
         /* Top Bar (with safe-area padding for APK status bar) */
         .top-bar {
@@ -422,7 +561,7 @@
         /* Print Modes */
         @media print {
             body { background: white; padding: 0; }
-            .top-bar, .app-nav, .container, .hero-header, .no-print, #splash-screen { display: none !important; }
+            .top-bar, .app-nav, .container, .hero-header, .no-print, #splash-screen, #toast-container, #login-success-overlay { display: none !important; }
             body.printing-receipt #receipt-modal { display: block !important; position: static; background: white; padding: 0; }
             body.printing-receipt #receipt-modal .modal { box-shadow: none; max-width: 100%; padding: 0; }
             body.printing-list #print-list-area { display: block !important; padding: 16px; }
@@ -433,10 +572,22 @@
 
     <!-- App Open Logo Animation (Splash Screen) -->
     <div id="splash-screen">
-        <img src="photo.png" alt="MKYC Logo" class="splash-logo">
+        <img src="photo.png" alt="MKYC Logo" class="splash-logo" loading="eager" decoding="sync">
         <div class="splash-title">MAA KHAMBESWARI YOUTH CLUB</div>
         <div class="splash-sub">SAKENI • Unity • Service • Youth Empowerment</div>
     </div>
+
+    <!-- Login Success Animation Overlay -->
+    <div id="login-success-overlay">
+        <div class="success-circle">
+            <div class="success-check">✓</div>
+        </div>
+        <div class="success-title" id="login-success-title">Login Successful!</div>
+        <div class="success-sub" id="login-success-sub">Welcome to MKYC Sakeni</div>
+    </div>
+
+    <!-- Global Animated Toast Message Container -->
+    <div id="toast-container"></div>
 
     <!-- Top Sticky Header -->
     <div class="top-bar">
@@ -466,7 +617,7 @@
             <img src="photo.png" alt="MAA KHAMBESWARI YOUTH CLUB" class="big-logo">
             <h1>MAA KHAMBESWARI YOUTH CLUB</h1>
             <p>Sakeni • Unity • Service • Youth Empowerment | Odisha</p>
-            <span class="reg-badge">★ Est. 2018 • Official Youth Portal</span>
+            <span class="reg-badge">★ Est. 2025 • Official Youth Portal</span>
         </div>
 
         <div class="container">
@@ -607,7 +758,7 @@
         </div>
     </div>
 
-    <!-- 3. SEPARATE PAYMENTS SECTION (with CSV Export & WhatsApp Reminder) -->
+    <!-- 3. SEPARATE PAYMENTS SECTION (with CSV Export, Bulk Email Alert & WhatsApp Reminder) -->
     <div id="payments-sec" class="section">
         <div class="container">
             <div class="card lock-wrapper-payments">
@@ -652,9 +803,15 @@
                     </div>
                 </div>
 
-                <!-- Who Has Not Paid Yet for Selected Day + WhatsApp Reminder -->
+                <!-- Who Has Not Paid Yet for Selected Day + Bulk Alert -->
                 <div id="unpaid-members-box" class="unpaid-box" style="display:none;">
-                    <div class="unpaid-title">⚠️ Unpaid Members (Tap a name to send WhatsApp Reminder):</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                        <div class="unpaid-title" style="margin:0;">⚠️ Unpaid Members (Tap a name to send WhatsApp Reminder):</div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;" class="admin-only">
+                            <button type="button" class="btn btn-sm btn-danger" onclick="sendBulkUnpaidEmail()">📧 Email All Unpaid</button>
+                            <button type="button" class="btn btn-sm btn-navy" onclick="copyUnpaidListWA()">📋 Copy List</button>
+                        </div>
+                    </div>
                     <div id="unpaid-members-list"></div>
                 </div>
 
@@ -880,7 +1037,7 @@
         </div>
     </div>
 
-    <!-- Combined Login Modal (Mobile + Password + Email OTP + Forgot Password + Eye Icon + Daily Reset) -->
+    <!-- Combined Login Modal -->
     <div class="modal-overlay" id="login-modal">
         <div class="modal">
             <h3>🔐 MKYC Secure Login</h3>
@@ -1139,6 +1296,52 @@
     <script>
         const FIREBASE_DB_URL = "https://mkyc-sakeni-default-rtdb.asia-southeast1.firebasedatabase.app/mkycData.json";
 
+        // ===== GLOBAL ANIMATED TOAST SYSTEM (Replaces ugly browser alerts) =====
+        function showToast(message, type = "auto", duration = 3400) {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+
+            const text = String(message || "");
+            const lower = text.toLowerCase();
+
+            if (type === "auto") {
+                if (lower.includes("fail") || lower.includes("error") || lower.includes("invalid") || lower.includes("incorrect") || lower.includes("no valid")) {
+                    type = "error";
+                } else if (lower.includes("enter valid") || lower.includes("please select") || lower.includes("not sent") || lower.includes("pending") || lower.includes("no unpaid")) {
+                    type = "warn";
+                } else if (lower.includes("success") || lower.includes("sent") || lower.includes("updated") || lower.includes("copied") || lower.includes("submitted") || lower.includes("registered")) {
+                    type = "success";
+                } else {
+                    type = "info";
+                }
+            }
+
+            const icons = { success: "✅", error: "❌", warn: "⚠️", info: "ℹ️" };
+            const toast = document.createElement("div");
+            toast.className = `mkyc-toast ${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || "ℹ️"}</span>
+                <span class="toast-msg">${text}</span>
+                <div class="toast-progress" style="animation-duration:${duration}ms;"></div>
+            `;
+
+            toast.onclick = () => {
+                toast.classList.add("hide");
+                setTimeout(() => toast.remove(), 350);
+            };
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add("hide");
+                setTimeout(() => toast.remove(), 350);
+            }, duration);
+        }
+
+        window.alert = function(msg) {
+            showToast(msg, "auto", 3400);
+        };
+
         // ===== 1. EMAILJS & LOGIN SETTINGS =====
         const EMAILJS_PUBLIC_KEY = "hzVqlMl4ck2w-fcER";
         const EMAILJS_SERVICE_ID = "service_aoe63n1";
@@ -1331,7 +1534,7 @@
                 if (!res.ok) throw new Error("Firebase Error: " + res.status);
             } catch (err) {
                 console.error("Cloud save error:", err);
-                alert("Failed to save data to the cloud! Please check your Firebase rules and internet connection.");
+                showToast("Failed to save data to the cloud! Please check your internet connection.", "error");
             }
         }
 
@@ -1421,6 +1624,30 @@
             const key = `${role}_${phone}`;
             trustedMap[key] = getTodayKey();
             localStorage.setItem("mkycTrustedDevicesV2", JSON.stringify(trustedMap));
+        }
+
+        // ===== SHOW LOGIN SUCCESS ANIMATION =====
+        function showLoginSuccessAnimation(role, phone) {
+            const overlay = document.getElementById("login-success-overlay");
+            const titleEl = document.getElementById("login-success-title");
+            const subEl = document.getElementById("login-success-sub");
+            if (!overlay) return;
+
+            const isOdia = (currentLang === "or");
+            const mem = db.memberDirectory.find(m => m.phone === phone);
+            const displayName = role === "admin"
+                ? (isOdia ? "ଆଡମିନ୍" : "Admin")
+                : (mem ? mem.name : phone);
+
+            titleEl.textContent = isOdia ? "ଲଗଇନ୍ ସଫଳ ହେଲା!" : "Login Successful!";
+            subEl.textContent = isOdia
+                ? `ସ୍ୱାଗତମ୍, ${displayName} • MKYC Sakeni`
+                : `Welcome, ${displayName} • MKYC Sakeni`;
+
+            overlay.classList.add("show");
+            setTimeout(() => {
+                overlay.classList.remove("show");
+            }, 1900);
         }
 
         // ===== LOGIN MODAL CONTROLS + EYE ICON + FORGOT PASSWORD =====
@@ -1516,6 +1743,7 @@
                 if (!res.ok) throw new Error(await res.text() || "HTTP " + res.status);
                 document.getElementById("forgot-send-box").style.display = "none";
                 document.getElementById("forgot-verify-box").style.display = "block";
+                showToast("Reset OTP sent to your registered email!", "success");
             } catch (e) {
                 errEl.textContent = "Error sending OTP: " + (e.message || e);
                 errEl.style.display = "block";
@@ -1544,7 +1772,7 @@
             db.memberDirectory[idx].password = newPass;
             forgotOTP = "";
             saveDB();
-            alert("Password reset successfully! Please login with your new password.");
+            showToast("Password reset successfully! Please login with your new password.", "success");
             resetLoginStep();
             document.getElementById("login-phone").value = forgotPhoneTarget;
             document.getElementById("login-password").value = "";
@@ -1588,7 +1816,7 @@
             db.memberDirectory[idx].password = newP;
             saveDB();
             closeChangePasswordModal();
-            alert("Password updated successfully!");
+            showToast("Password updated successfully!", "success");
         }
 
         // ===== STEP 1: CHECK MOBILE + PASSWORD -> SKIP OTP IF TRUSTED TODAY =====
@@ -1639,6 +1867,7 @@
                 localStorage.setItem("mkycUser", JSON.stringify(currentUser));
                 closeLoginModal();
                 render();
+                showLoginSuccessAnimation(selectedRole, phone);
                 return;
             }
 
@@ -1670,6 +1899,7 @@
 
                 document.getElementById("step-credentials").style.display = "none";
                 document.getElementById("step-otp").style.display = "block";
+                showToast("OTP has been sent to your registered email!", "success");
             } catch (e) {
                 errEl.textContent = "Error sending OTP: " + (e.message || e);
                 errEl.style.display = "block";
@@ -1687,6 +1917,7 @@
                 saveTrustedDevice(selectedRole, pendingPhone);
                 closeLoginModal();
                 render();
+                showLoginSuccessAnimation(selectedRole, pendingPhone);
             } else {
                 document.getElementById("otp-err").textContent = "Invalid OTP! Please try again.";
                 document.getElementById("otp-err").style.display = "block";
@@ -1697,6 +1928,7 @@
             currentUser = null;
             localStorage.removeItem("mkycUser");
             render();
+            showToast(currentLang === "or" ? "ଆପଣ ଲଗଆଉଟ୍ ହୋଇଗଲେ" : "Logged out successfully", "info");
         }
 
         // ===== ROLE DROPDOWN HELPERS =====
@@ -1752,7 +1984,7 @@
             const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
             const file = document.getElementById("m-new-photo-file").files[0];
 
-            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
+            if (!name || !/^\d{10}$/.test(phone)) return showToast("Enter valid Member Name and 10-digit Mobile Number.", "warn");
             const photo = file ? await compressImage(file, 300, 0.7) : "";
             db.memberDirectory.push({ name, phone, email, password: rawPass, role, bloodGroup, joined, photo });
 
@@ -1771,12 +2003,12 @@
             if (email && email.includes("@")) {
                 const sent = await sendWelcomeEmail(name, phone, email, finalPass, role);
                 if (sent) {
-                    alert(`Member registered! Welcome email with Login ID (${phone}) & Password has been sent.`);
+                    showToast(`Member registered! Welcome email with Login ID (${phone}) & Password sent.`, "success", 4200);
                 } else {
-                    alert("Member registered, but welcome email failed to send. Please check EmailJS template settings.");
+                    showToast("Member registered, but welcome email failed to send. Check EmailJS settings.", "warn", 4200);
                 }
             } else {
-                alert("Member registered! (No Email ID entered, so welcome email was not sent.)");
+                showToast("Member registered! (No Email ID entered, so welcome email was not sent.)", "info", 3800);
             }
         }
         function openEditMemberModal(i) {
@@ -1807,7 +2039,7 @@
             const i = Number(document.getElementById("edit-mem-idx").value);
             const name = document.getElementById("edit-mem-name").value.trim();
             const phone = document.getElementById("edit-mem-phone").value.trim();
-            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid name and 10-digit phone.");
+            if (!name || !/^\d{10}$/.test(phone)) return showToast("Enter valid name and 10-digit phone.", "warn");
             const file = document.getElementById("edit-mem-photo-file").files[0];
             const photo = file ? await compressImage(file, 300, 0.7) : (db.memberDirectory[i].photo || "");
             const role = getSelectedRole("edit-mem-role", "edit-mem-role-other");
@@ -1823,8 +2055,9 @@
             };
             closeEditMemberModal();
             saveDB();
+            showToast("Member details updated!", "success");
         }
-        function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); } }
+        function delMemberProfile(i) { if (confirm("Remove this member?")) { db.memberDirectory.splice(i, 1); saveDB(); showToast("Member removed", "info"); } }
 
         // Payments CRUD & Approvals
         function fillMemberFromSelect() {
@@ -1846,7 +2079,7 @@
             const status = isAdmin ? document.getElementById("p-new-status").value : "Pending";
             const ssFile = document.getElementById("p-new-screenshot").files[0];
 
-            if (!name || !/^\d{10}$/.test(phone) || amount <= 0) return alert("Enter valid Member Name, 10-digit Mobile, and Amount.");
+            if (!name || !/^\d{10}$/.test(phone) || amount <= 0) return showToast("Enter valid Member Name, 10-digit Mobile, and Amount.", "warn");
             const screenshot = ssFile ? await compressImage(ssFile, 600, 0.65) : "";
             db.payments.unshift({
                 name, phone, purpose, mode, amount, status, screenshot,
@@ -1857,7 +2090,9 @@
             document.getElementById("p-new-screenshot").value = "";
             saveDB();
             if (!isAdmin) {
-                alert("Your payment and screenshot have been submitted (Pending)! Admin will verify and approve it.");
+                showToast("Payment & screenshot submitted (Pending)! Admin will verify and approve it.", "success", 4200);
+            } else {
+                showToast("Payment entry saved!", "success");
             }
         }
         function setPayFilter(status) {
@@ -1870,6 +2105,7 @@
             db.payments[i].note = "";
             db.payments[i].date = new Date().toLocaleDateString("en-IN");
             saveDB();
+            showToast("Payment approved!", "success");
         }
         function rejectPayment(i) {
             const reason = prompt("Reason for rejecting this payment (optional):", db.payments[i].note || "");
@@ -1878,6 +2114,7 @@
             db.payments[i].note = reason.trim();
             db.payments[i].date = new Date().toLocaleDateString("en-IN");
             saveDB();
+            showToast("Payment marked as rejected", "warn");
         }
         function openEditPaymentModal(i) {
             const p = db.payments[i];
@@ -1896,7 +2133,7 @@
             const i = Number(document.getElementById("edit-pay-idx").value);
             const name = document.getElementById("edit-pay-name").value.trim();
             const phone = document.getElementById("edit-pay-phone").value.trim();
-            if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid name and 10-digit mobile number.");
+            if (!name || !/^\d{10}$/.test(phone)) return showToast("Enter valid name and 10-digit mobile number.", "warn");
             db.payments[i].name = name;
             db.payments[i].phone = phone;
             db.payments[i].purpose = document.getElementById("edit-pay-purpose").value.trim() || "Club Contribution";
@@ -1907,13 +2144,14 @@
             db.payments[i].date = new Date().toLocaleDateString("en-IN");
             closeEditPaymentModal();
             saveDB();
+            showToast("Payment updated!", "success");
         }
-        function delPayment(i) { if (confirm("Delete this payment entry?")) { db.payments.splice(i, 1); saveDB(); } }
+        function delPayment(i) { if (confirm("Delete this payment entry?")) { db.payments.splice(i, 1); saveDB(); showToast("Payment deleted", "info"); } }
 
         // ===== WHATSAPP REMINDER FOR UNPAID MEMBERS =====
         function sendUnpaidReminderWA(name, phone, eventName) {
             const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
-            if (cleanPhone.length !== 10) return alert("No valid 10-digit mobile number!");
+            if (cleanPhone.length !== 10) return showToast("No valid 10-digit mobile number!", "error");
             const msg =
                 `🙏 *MAA KHAMBESWARI YOUTH CLUB (SAKENI)*\n` +
                 `Hi *${name}*,\n\n` +
@@ -1921,6 +2159,81 @@
                 `Please pay via UPI/Cash and submit the entry in our club portal at your earliest convenience.\n\n` +
                 `Thank you for your support!\n_Unity • Service • Youth Empowerment_`;
             window.location.href = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(msg)}`;
+        }
+
+        // ===== BULK EMAIL ALERT TO ALL UNPAID MEMBERS =====
+        async function sendBulkUnpaidEmail() {
+            const daySelect = document.getElementById("pay-day-filter");
+            const eventName = daySelect ? daySelect.value : "All";
+            if (eventName === "All") {
+                return showToast("Please select a specific Collection / Event first!", "warn");
+            }
+
+            const paidPhones = new Set(
+                db.payments
+                    .filter(p => (p.purpose || "Club Contribution").trim() === eventName && p.status === "Approved")
+                    .map(p => p.phone)
+            );
+            const unpaidWithEmail = db.memberDirectory.filter(m => !paidPhones.has(m.phone) && m.email && m.email.includes("@"));
+
+            if (!unpaidWithEmail.length) {
+                return showToast("No unpaid members with a registered Email ID found for this event.", "warn");
+            }
+            if (!confirm(`Send payment reminder email to ${unpaidWithEmail.length} unpaid member(s) for "${eventName}"?`)) {
+                return;
+            }
+
+            showToast(`Sending alerts to ${unpaidWithEmail.length} member(s)...`, "info", 2500);
+            let sentCount = 0;
+            for (const m of unpaidWithEmail) {
+                try {
+                    const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            service_id: EMAILJS_SERVICE_ID,
+                            template_id: EMAILJS_TEMPLATE_ID,
+                            user_id: EMAILJS_PUBLIC_KEY,
+                            template_params: {
+                                to_email: m.email.trim().toLowerCase(),
+                                otp_code: `Payment Reminder: Hi ${m.name}, your contribution for "${eventName}" is pending. Please pay soon. - MKYC Sakeni`
+                            }
+                        })
+                    });
+                    if (res.ok) sentCount++;
+                } catch (err) {
+                    console.error("Reminder email failed for", m.email, err);
+                }
+            }
+            showToast(`Alert sent to ${sentCount} / ${unpaidWithEmail.length} unpaid member(s)!`, sentCount > 0 ? "success" : "error", 4000);
+        }
+
+        // ===== COPY ALL UNPAID MEMBERS FOR WHATSAPP GROUP =====
+        function copyUnpaidListWA() {
+            const daySelect = document.getElementById("pay-day-filter");
+            const eventName = daySelect ? daySelect.value : "All";
+            if (eventName === "All") {
+                return showToast("Please select a specific Collection / Event first!", "warn");
+            }
+
+            const paidPhones = new Set(
+                db.payments
+                    .filter(p => (p.purpose || "Club Contribution").trim() === eventName && p.status === "Approved")
+                    .map(p => p.phone)
+            );
+            const unpaid = db.memberDirectory.filter(m => !paidPhones.has(m.phone));
+            if (!unpaid.length) return showToast("All members have paid for this event!", "success");
+
+            const listText = unpaid.map((m, i) => `${i + 1}. ${m.name} (${m.phone})`).join("\n");
+            const msg =
+                `⚠️ *MKYC Sakeni - Payment Reminder*\n` +
+                `Event: *${eventName}*\n\n` +
+                `Following members have pending payment:\n${listText}\n\n` +
+                `Please pay via UPI/Cash and update in the club app. Thank you!`;
+
+            navigator.clipboard.writeText(msg).then(() => {
+                showToast("Unpaid members list copied! Paste it in your WhatsApp group.", "success", 3800);
+            });
         }
 
         // ===== CSV / EXCEL REPORT EXPORT =====
@@ -1940,6 +2253,7 @@
                 rows.push([p.date || "", p.name || "", p.phone || "", p.purpose || "", p.mode || "", p.status || "", p.amount || 0, p.note || ""]);
             });
             downloadCSV(`MKYC_Payments_${getTodayKey()}.csv`, rows);
+            showToast("Payments Excel/CSV downloaded!", "success");
         }
         function exportLedgerCSV() {
             const rows = [["Date", "Type", "Title", "Amount (INR)"]];
@@ -1949,6 +2263,7 @@
                 rows.push([l.date || "", l.type || "", l.title || "", l.amount || 0]);
             });
             downloadCSV(`MKYC_Hisab_${getTodayKey()}.csv`, rows);
+            showToast("Hisab Excel/CSV downloaded!", "success");
         }
 
         // Receipts & Direct WhatsApp Share Link
@@ -1979,7 +2294,7 @@
 
             const cleanPhone = String(p.phone || "").replace(/\D/g, "").slice(-10);
             if (cleanPhone.length !== 10) {
-                alert("No valid 10-digit mobile number found!");
+                showToast("No valid 10-digit mobile number found!", "error");
                 return;
             }
 
@@ -2026,7 +2341,7 @@
 
         function copyUPI() {
             const upi = db.contact.upi || "khambeswariclub@upi";
-            navigator.clipboard.writeText(upi).then(() => alert("UPI ID copied: " + upi));
+            navigator.clipboard.writeText(upi).then(() => showToast("UPI ID copied: " + upi, "success"));
         }
 
         // ===== LEDGER CRUD (with Bill / Proof Photo) =====
@@ -2036,7 +2351,7 @@
             const title = document.getElementById("led-title").value.trim();
             const date = document.getElementById("led-date").value.trim() || new Date().toLocaleDateString("en-IN");
             const proofFile = document.getElementById("led-proof-file").files[0];
-            if (!title || amount <= 0) return alert("Enter valid title and amount.");
+            if (!title || amount <= 0) return showToast("Enter valid title and amount.", "warn");
             const proof = proofFile ? await compressImage(proofFile, 650, 0.65) : "";
             db.ledger.unshift({ type, title, amount, date, proof });
             document.getElementById("led-title").value = "";
@@ -2044,8 +2359,9 @@
             document.getElementById("led-date").value = "";
             document.getElementById("led-proof-file").value = "";
             saveDB();
+            showToast("Ledger entry saved!", "success");
         }
-        function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); }
+        function delLedgerEntry(i) { db.ledger.splice(i, 1); saveDB(); showToast("Entry deleted", "info"); }
 
         function renderSlider() {
             const track = document.getElementById("slider-track");
@@ -2070,7 +2386,6 @@
         function setSlide(i) { currentSlide = i; updateSlidePosition(); }
 
         function render() {
-            // Auto-logout after 12:00 AM midnight so OTP is required again the next day
             if (currentUser && !isDeviceTrusted(currentUser.role, currentUser.phone)) {
                 currentUser = null;
                 localStorage.removeItem("mkycUser");
@@ -2295,15 +2610,16 @@
         async function addPhoto() {
             const file = document.getElementById("new-photo-file").files[0];
             const caption = document.getElementById("new-photo-caption").value.trim();
-            if (!file) return alert("Please select a photo!");
+            if (!file) return showToast("Please select a photo!", "warn");
             const base64 = await compressImage(file, 800, 0.7);
             db.photos.push({ url: base64, caption: caption || "Club Group Photo" });
             document.getElementById("new-photo-file").value = "";
             document.getElementById("new-photo-caption").value = "";
             currentSlide = db.photos.length - 1;
             saveDB();
+            showToast("Slide photo added!", "success");
         }
-        function delPhoto(i) { db.photos.splice(i, 1); currentSlide = 0; saveDB(); }
+        function delPhoto(i) { db.photos.splice(i, 1); currentSlide = 0; saveDB(); showToast("Photo deleted", "info"); }
         async function saveContact() {
             db.contact.address = document.getElementById("edit-address").value;
             db.contact.phone = document.getElementById("edit-phone").value;
@@ -2313,7 +2629,8 @@
                 db.contact.qrUrl = await compressImage(qrFile, 400, 0.75);
                 document.getElementById("edit-qr-file").value = "";
             }
-            saveDB(); alert("Contact & QR updated!");
+            saveDB();
+            showToast("Contact & QR updated!", "success");
         }
         function addNotice() {
             const badge = document.getElementById("new-notice-badge").value.trim();
@@ -2321,8 +2638,9 @@
             if (!text) return;
             db.notices.unshift({ badge: badge || "NOTICE", text });
             document.getElementById("new-notice-badge").value = ""; document.getElementById("new-notice-text").value = ""; saveDB();
+            showToast("Notice posted!", "success");
         }
-        function delNotice(i) { db.notices.splice(i, 1); saveDB(); }
+        function delNotice(i) { db.notices.splice(i, 1); saveDB(); showToast("Notice deleted", "info"); }
         function addEvent() {
             const date = document.getElementById("new-ev-date").value.trim();
             const title = document.getElementById("new-ev-title").value.trim();
@@ -2330,8 +2648,9 @@
             if (!title) return;
             db.events.push({ date: date || "UPCOMING", title, meta: meta || "Details soon" });
             document.getElementById("new-ev-date").value = ""; document.getElementById("new-ev-title").value = ""; document.getElementById("new-ev-meta").value = ""; saveDB();
+            showToast("Event added!", "success");
         }
-        function delEvent(i) { db.events.splice(i, 1); saveDB(); }
+        function delEvent(i) { db.events.splice(i, 1); saveDB(); showToast("Event deleted", "info"); }
         function addCommittee() {
             const role = document.getElementById("new-c-role").value.trim();
             const name = document.getElementById("new-c-name").value.trim();
@@ -2339,8 +2658,9 @@
             if (!role || !name) return;
             db.committee.push({ role, name, phone: phone || "N/A" });
             document.getElementById("new-c-role").value = ""; document.getElementById("new-c-name").value = ""; document.getElementById("new-c-phone").value = ""; saveDB();
+            showToast("Committee member added!", "success");
         }
-        function delCommittee(i) { db.committee.splice(i, 1); saveDB(); }
+        function delCommittee(i) { db.committee.splice(i, 1); saveDB(); showToast("Committee member removed", "info"); }
         function submitApplication(e) {
             e.preventDefault();
             db.applications.unshift({
@@ -2349,9 +2669,11 @@
                 purpose: document.getElementById("app-purpose").value,
                 msg: document.getElementById("app-msg").value.trim()
             });
-            saveDB(); alert("Request submitted!"); e.target.reset();
+            saveDB();
+            showToast("Request submitted successfully!", "success");
+            e.target.reset();
         }
-        function delApp(i) { db.applications.splice(i, 1); saveDB(); }
+        function delApp(i) { db.applications.splice(i, 1); saveDB(); showToast("Application cleared", "info"); }
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
