@@ -443,7 +443,10 @@
             <img src="photo.png" alt="MKYC" class="mini-logo">
             <span>MKYC Sakeni</span>
         </div>
-        <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+            <button class="auth-btn" id="lang-toggle-btn" onclick="toggleLanguage()" style="background:rgba(255,255,255,0.14); border:1px solid var(--gold-light); color:var(--gold-light);">ଓଡ଼ିଆ</button>
+            <button class="auth-btn" id="header-auth-btn" onclick="openLoginModal()">Login</button>
+        </div>
     </div>
 
     <!-- Navigation Bar -->
@@ -501,7 +504,7 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h2>⚡ Quick Actions</h2></div>
+                <div class="card-header"><h2 id="quick-actions-title">⚡ Quick Actions</h2></div>
                 <div class="quick-grid">
                     <div class="quick-btn" onclick="goTab('members-sec', 1)"><span class="icon">👥</span><span>Members</span></div>
                     <div class="quick-btn" onclick="goTab('payments-sec', 2)"><span class="icon">🧾</span><span>Payments</span></div>
@@ -511,7 +514,7 @@
             </div>
 
             <div class="card">
-                <div class="card-header"><h2>📢 Notice Board</h2></div>
+                <div class="card-header"><h2 id="notice-board-title">📢 Notice Board</h2></div>
                 <div id="notices-list"></div>
                 <div class="admin-panel-box">
                     <div class="form-group"><input type="text" id="new-notice-badge" placeholder="Label (e.g. NEW / URGENT)"></div>
@@ -561,7 +564,7 @@
                     <div class="form-group"><input type="text" id="m-new-name" placeholder="Member Full Name"></div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                         <div class="form-group"><input type="tel" id="m-new-phone" maxlength="10" placeholder="10-Digit Mobile"></div>
-                        <div class="form-group"><input type="email" id="m-new-email" placeholder="Email ID (for OTP)"></div>
+                        <div class="form-group"><input type="email" id="m-new-email" placeholder="Email ID (for OTP & Welcome)"></div>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                         <div class="form-group">
@@ -1139,11 +1142,92 @@
         const EMAILJS_PUBLIC_KEY = "hzVqlMl4ck2w-fcER";
         const EMAILJS_SERVICE_ID = "service_aoe63n1";
         const EMAILJS_TEMPLATE_ID = "template_d6s9785";
+        const EMAILJS_WELCOME_TEMPLATE_ID = "template_v8p9jka";
 
         const ADMIN_PHONES = ["6370728974"];
         const ADMIN_EMAILS = ["kanhap132@gmail.com"];
         const ADMIN_PASSWORD = "Kanha@2005";
         const DEFAULT_MEMBER_PASS = "mkyc1234";
+
+        // ===== LANGUAGE TOGGLE (EN / ODIA) =====
+        let currentLang = localStorage.getItem("mkycLang") || "en";
+
+        const i18n = {
+            en: {
+                navHome: "Home", navMembers: "Members", navPayments: "Payments",
+                navLedger: "Hisab", navEvents: "Events", navDonate: "Donate",
+                login: "Login", logout: "Logout",
+                statMembers: "Members", statBalance: "Net Balance", statEvents: "Events",
+                quickActions: "⚡ Quick Actions", noticeBoard: "📢 Notice Board",
+                membersTitle: "👥 Club Members & Blood Group Directory",
+                paymentsTitle: "🧾 Payments & Approvals",
+                ledgerTitle: "📊 Income & Expense Ledger (Hisab)",
+                eventsTitle: "📅 Upcoming Events",
+                committeeTitle: "🏅 Executive Committee",
+                donateTitle: "🙏 Donate & Support Our Club",
+                lockTitle: "Registered Members & Admin Only",
+                lockBtn: "Login Now",
+                langBtn: "ଓଡ଼ିଆ"
+            },
+            or: {
+                navHome: "ହୋମ୍", navMembers: "ସଦସ୍ୟ", navPayments: "ପେମେଣ୍ଟ",
+                navLedger: "ହିସାବ", navEvents: "କାର୍ଯ୍ୟକ୍ରମ", navDonate: "ଦାନ",
+                login: "ଲଗଇନ୍", logout: "ଲଗଆଉଟ୍",
+                statMembers: "ସଦସ୍ୟ", statBalance: "ମୋଟ ଜମା", statEvents: "କାର୍ଯ୍ୟକ୍ରମ",
+                quickActions: "⚡ ତ୍ୱରିତ କାର୍ଯ୍ୟ", noticeBoard: "📢 ସୂଚନା ପଟ୍ଟ",
+                membersTitle: "👥 କ୍ଲବ୍ ସଦସ୍ୟ ଓ ରକ୍ତଦାତା ତାଲିକା",
+                paymentsTitle: "🧾 ପେମେଣ୍ଟ ଓ ଅନୁମୋଦନ",
+                ledgerTitle: "📊 ଆୟ ଓ ବ୍ୟୟ ହିସାବ",
+                eventsTitle: "📅 ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ",
+                committeeTitle: "🏅 କାର୍ଯ୍ୟକାରୀ କମିଟି",
+                donateTitle: "🙏 କ୍ଲବ୍‌କୁ ଦାନ କରନ୍ତୁ",
+                lockTitle: "କେବଳ ପଞ୍ଜୀକୃତ ସଦସ୍ୟ ଓ ଆଡମିନ୍‌ଙ୍କ ପାଇଁ",
+                lockBtn: "ଲଗଇନ୍ କରନ୍ତୁ",
+                langBtn: "EN"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === "en" ? "or" : "en";
+            localStorage.setItem("mkycLang", currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = i18n[currentLang];
+            const langBtn = document.getElementById("lang-toggle-btn");
+            if (langBtn) langBtn.textContent = t.langBtn;
+
+            const navItems = document.querySelectorAll(".app-nav .nav-item");
+            const navLabels = [
+                ["🏠", t.navHome], ["👥", t.navMembers], ["🧾", t.navPayments],
+                ["📊", t.navLedger], ["📅", t.navEvents], ["💳", t.navDonate]
+            ];
+            navItems.forEach((btn, i) => {
+                if (navLabels[i]) btn.innerHTML = `<span>${navLabels[i][0]}</span>${navLabels[i][1]}`;
+            });
+
+            const authBtn = document.getElementById("header-auth-btn");
+            if (authBtn) authBtn.textContent = currentUser ? t.logout : t.login;
+
+            const statLabels = document.querySelectorAll(".stats-grid .stat-label");
+            if (statLabels[0]) statLabels[0].textContent = t.statMembers;
+            if (statLabels[1]) statLabels[1].textContent = t.statBalance;
+            if (statLabels[2]) statLabels[2].textContent = t.statEvents;
+
+            const setText = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+            setText("#quick-actions-title", t.quickActions);
+            setText("#notice-board-title", t.noticeBoard);
+            setText("#members-sec .unlocked-wrapper-members .card-header h2", t.membersTitle);
+            setText("#payments-sec .unlocked-wrapper-payments .card-header h2", t.paymentsTitle);
+            setText("#ledger .unlocked-wrapper-ledger .card-header h2", t.ledgerTitle);
+            setText("#events .card:nth-child(1) .card-header h2", t.eventsTitle);
+            setText("#events .card:nth-child(2) .card-header h2", t.committeeTitle);
+            setText("#contact .qr-card h2", t.donateTitle);
+
+            document.querySelectorAll(".lock-box h3").forEach(h => h.textContent = t.lockTitle);
+            document.querySelectorAll(".lock-box .btn").forEach(b => b.textContent = t.lockBtn);
+        }
 
         const defaultData = {
             contact: {
@@ -1628,20 +1712,48 @@
             return val;
         }
 
-        // Members CRUD (with Blood Group)
+        // ===== SEND WELCOME EMAIL ON NEW MEMBER REGISTRATION =====
+        async function sendWelcomeEmail(name, phone, email, pass, role) {
+            if (!email || !email.includes("@")) return false;
+            try {
+                const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        service_id: EMAILJS_SERVICE_ID,
+                        template_id: EMAILJS_WELCOME_TEMPLATE_ID,
+                        user_id: EMAILJS_PUBLIC_KEY,
+                        template_params: {
+                            to_email: email.trim().toLowerCase(),
+                            member_name: name,
+                            login_id: phone,
+                            member_password: pass,
+                            member_role: role
+                        }
+                    })
+                });
+                return res.ok;
+            } catch (err) {
+                console.error("Welcome email error:", err);
+                return false;
+            }
+        }
+
+        // Members CRUD (with Blood Group & Welcome Email)
         async function addMemberProfile() {
             const name = document.getElementById("m-new-name").value.trim();
             const phone = document.getElementById("m-new-phone").value.trim();
             const email = document.getElementById("m-new-email").value.trim();
             const role = getSelectedRole("m-new-role", "m-new-role-other");
             const bloodGroup = document.getElementById("m-new-blood").value;
-            const password = document.getElementById("m-new-pass").value.trim();
+            const rawPass = document.getElementById("m-new-pass").value.trim();
+            const finalPass = rawPass || DEFAULT_MEMBER_PASS;
             const joined = document.getElementById("m-new-joined").value.trim() || new Date().getFullYear().toString();
             const file = document.getElementById("m-new-photo-file").files[0];
 
             if (!name || !/^\d{10}$/.test(phone)) return alert("Enter valid Member Name and 10-digit Mobile Number.");
             const photo = file ? await compressImage(file, 300, 0.7) : "";
-            db.memberDirectory.push({ name, phone, email, password, role, bloodGroup, joined, photo });
+            db.memberDirectory.push({ name, phone, email, password: rawPass, role, bloodGroup, joined, photo });
 
             document.getElementById("m-new-name").value = "";
             document.getElementById("m-new-phone").value = "";
@@ -1653,7 +1765,18 @@
             document.getElementById("m-new-pass").value = "";
             document.getElementById("m-new-joined").value = "";
             document.getElementById("m-new-photo-file").value = "";
-            saveDB();
+            await saveDB();
+
+            if (email && email.includes("@")) {
+                const sent = await sendWelcomeEmail(name, phone, email, finalPass, role);
+                if (sent) {
+                    alert(`Member registered! Welcome email with Login ID (${phone}) & Password has been sent.`);
+                } else {
+                    alert("Member registered, but welcome email failed to send. Please check EmailJS template settings.");
+                }
+            } else {
+                alert("Member registered! (No Email ID entered, so welcome email was not sent.)");
+            }
         }
         function openEditMemberModal(i) {
             const m = db.memberDirectory[i];
@@ -2157,6 +2280,7 @@
             btn.onclick = currentUser ? logoutUser : openLoginModal;
 
             togglePayQR();
+            applyLanguage();
         }
 
         function goTab(id, idx) {
