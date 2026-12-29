@@ -11,6 +11,8 @@
     <link rel="preload" as="image" href="photo.png">
     <title>MAA KHAMBESWARI YOUTH CLUB - Sakeni Official</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Direct A5 PDF Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --navy: #0f172a;
@@ -589,11 +591,16 @@
             font-weight: 700; cursor: pointer; text-decoration: underline; padding: 4px 0; display: inline-block;
         }
 
-        /* Premium Official PDF Payment Receipt */
+        /* Premium Official A5 PDF Payment Receipt */
         .receipt-paper {
             position: relative; overflow: hidden;
             border: 3px solid var(--navy); border-radius: 10px; padding: 18px 16px;
             background: #ffffff; margin-bottom: 12px;
+        }
+        #receipt-paper-capture {
+            width: 100%;
+            max-width: 148mm; /* Exact A5 width */
+            margin: 0 auto 12px;
         }
         .receipt-paper::before {
             content: ""; position: absolute; inset: 0;
@@ -711,6 +718,12 @@
             .dir-grid { grid-template-columns: repeat(3, 1fr); }
             .member-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
             .stat-card .stat-val { font-size: 1.5rem; }
+        }
+
+        /* A5 Size Print Optimization */
+        @page {
+            size: A5 portrait;
+            margin: 6mm;
         }
 
         /* Print Modes */
@@ -1458,10 +1471,10 @@
         </div>
     </div>
 
-    <!-- Premium Official PDF Payment Receipt Modal -->
+    <!-- Premium Official A5 PDF Payment Receipt Modal -->
     <div class="modal-overlay" id="receipt-modal">
         <div class="modal">
-            <div class="receipt-paper">
+            <div class="receipt-paper" id="receipt-paper-capture">
                 <img src="photo.png" class="rec-watermark" alt="">
                 <div class="receipt-content">
                     <div class="receipt-head">
@@ -1494,8 +1507,9 @@
                 </div>
             </div>
             <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-green" style="flex:1;" onclick="shareReceiptWA()">💬 WhatsApp</button>
-                <button class="btn btn-navy" style="flex:1;" onclick="printSingleReceipt()">🖨️ Print PDF</button>
+                <button class="btn btn-green" style="flex:1;" onclick="shareReceiptPDFOnWA()">📤 Share PDF (WA)</button>
+                <button class="btn btn-navy" style="flex:1;" onclick="shareReceiptWA()">💬 Text WA</button>
+                <button class="btn btn-gold" style="flex:1;" onclick="downloadA5ReceiptPDF()">📥 Save A5 PDF</button>
                 <button class="btn" style="background:#64748b; margin-top:4px;" onclick="closeReceiptModal()">Close</button>
             </div>
         </div>
@@ -2390,6 +2404,83 @@
             const stText = p.status === "Approved" ? "✅ APPROVED / PAID" : (p.status === "Rejected" ? `❌ REJECTED${p.note ? ' (' + p.note + ')' : ''}` : "⏳ PENDING APPROVAL");
             const msg = `🙏 *MAA KHAMBESWARI YOUTH CLUB (SAKENI)*\n*Official Payment Receipt*\n\n• *Receipt No:* MKYC-${i + 101}\n• *Date:* ${p.date}\n• *Member:* ${p.name}\n• *Purpose:* ${p.purpose || "Club Contribution"}\n• *Mode:* ${p.mode || "UPI"}\n• *Amount:* ₹${Number(p.amount || 0).toLocaleString("en-IN")}\n• *Status:* ${stText}\n\nThank you for your support!\n_Unity • Service • Youth Empowerment_`;
             window.location.href = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(msg)}`;
+        }
+
+        // ===== A5 PDF GENERATOR & DIRECT WHATSAPP SHARE =====
+        async function buildA5ReceiptPDFBlob(idx) {
+            const i = (typeof idx === "number") ? idx : activeReceiptIdx;
+            if (i === null || !db.payments[i]) return null;
+            const p = db.payments[i];
+
+            if (activeReceiptIdx !== i) openReceipt(i);
+
+            const element = document.getElementById("receipt-paper-capture");
+            const fileName = `MKYC_Receipt_${i + 101}_${(p.name || "Member").replace(/\s+/g, "_")}.pdf`;
+
+            const opt = {
+                margin: [6, 6, 6, 6],
+                filename: fileName,
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2.5, useCORS: true, backgroundColor: "#ffffff" },
+                jsPDF: { unit: "mm", format: "a5", orientation: "portrait" }
+            };
+
+            const pdfBlob = await html2pdf().set(opt).from(element).outputPdf("blob");
+            return { pdfBlob, fileName };
+        }
+
+        async function downloadA5ReceiptPDF(idx) {
+            try {
+                showToast("Generating A5 PDF...", "info", 2000);
+                const result = await buildA5ReceiptPDFBlob(idx);
+                if (!result) return;
+                const url = URL.createObjectURL(result.pdfBlob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = result.fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("A5 PDF downloaded!", "success");
+            } catch (err) {
+                console.error("PDF Error:", err);
+                showToast("Could not generate PDF. Try Print PDF.", "error");
+            }
+        }
+
+        async function shareReceiptPDFOnWA(idx) {
+            try {
+                showToast("Preparing A5 PDF for WhatsApp...", "info", 2200);
+                const result = await buildA5ReceiptPDFBlob(idx);
+                if (!result) return;
+
+                const pdfFile = new File([result.pdfBlob], result.fileName, { type: "application/pdf" });
+
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    await navigator.share({
+                        files: [pdfFile],
+                        title: "MKYC Sakeni - Official Payment Receipt",
+                        text: "🙏 Maa Khambeswari Youth Club, Sakeni - Official A5 Payment Receipt"
+                    });
+                    showToast("PDF shared successfully!", "success");
+                } else {
+                    const url = URL.createObjectURL(result.pdfBlob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = result.fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast("A5 PDF saved! Please attach it in WhatsApp.", "warn", 4200);
+                }
+            } catch (err) {
+                if (err.name !== "AbortError") {
+                    console.error("Share PDF error:", err);
+                    showToast("Share cancelled or not supported. Use Save A5 PDF.", "warn");
+                }
+            }
         }
 
         function printSingleReceipt() {
