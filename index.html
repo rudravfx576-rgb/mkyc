@@ -962,13 +962,21 @@
             </div>
 
             <div class="card unlocked-wrapper-payments" style="display:none;">
-                <div class="card-header">
+                    <div class="card-header">
                     <h2>🧾 Payments & Approvals</h2>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" class="no-print">
                         <button class="btn btn-sm btn-green" onclick="exportPaymentsCSV()">📥 Excel / CSV</button>
+                        <select id="print-type-select" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.74rem; font-weight:700; outline:none;">
+                            <option value="Combined">Print: All (Paid + Pending + Unpaid)</option>
+                            <option value="All">Print: Payment Entries Only</option>
+                            <option value="Approved">Print: Paid ✅</option>
+                            <option value="Pending">Print: Pending ⏳</option>
+                            <option value="Unpaid">Print: Unpaid (ନଦେଇଥିବା)</option>
+                        </select>
                         <button class="btn btn-sm btn-navy" onclick="printFullList()">🖨️ Print List</button>
                     </div>
                 </div>
+
 
                 <div class="form-group" style="margin-bottom:10px;">
                     <label>📅 Filter by Collection / Event:</label>
@@ -2396,17 +2404,129 @@
             document.body.classList.add("printing-receipt"); window.print();
             setTimeout(() => document.body.classList.remove("printing-receipt"), 500);
         }
+                // ===== COMBINED & FILTERED PRINT LIST (Paid + Pending + Unpaid in 1 PDF) =====
         function printFullList() {
-            document.getElementById("print-list-date").textContent = new Date().toLocaleDateString("en-IN");
+            const printType = document.getElementById("print-type-select")?.value || "Combined";
+            const dayFilter = document.getElementById("pay-day-filter")?.value || "All";
+            const today = new Date().toLocaleDateString("en-IN");
+
+            const titleEl = document.querySelector("#print-list-area h2");
+            const dateEl = document.getElementById("print-list-date");
+            const bodyEl = document.getElementById("print-list-body");
+            const totalEl = document.getElementById("print-list-total");
+
+            let rowsHtml = "";
             let totalPaid = 0;
-            document.getElementById("print-list-body").innerHTML = db.payments.map((p, i) => {
-                if (p.status === "Approved") totalPaid += Number(p.amount || 0);
-                return `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.phone}</td><td>${p.purpose || "-"}</td><td>${p.mode || "-"}</td><td>${p.status}</td><td>₹${Number(p.amount || 0).toLocaleString("en-IN")}</td></tr>`;
-            }).join("");
-            document.getElementById("print-list-total").textContent = "₹" + totalPaid.toLocaleString("en-IN");
-            document.body.classList.add("printing-list"); window.print();
-            setTimeout(() => document.body.classList.remove("printing-list"), 500);
+
+            const dayPayments = db.payments.filter(p =>
+                dayFilter === "All" || (p.purpose || "Club Contribution").trim() === dayFilter
+            );
+
+            if (printType === "Combined") {
+                let paidCount = 0, pendingCount = 0, unpaidCount = 0;
+                const combinedRows = db.memberDirectory.map((m, i) => {
+                    const memberPays = dayPayments.filter(p => p.phone === m.phone);
+                    const approved = memberPays.find(p => p.status === "Approved");
+                    const pending = memberPays.find(p => p.status === "Pending");
+
+                    let statusText = "UNPAID";
+                    let statusColor = "#dc2626";
+                    let modeText = "-";
+                    let amtText = "-";
+
+                    if (approved) {
+                        statusText = "PAID ✅";
+                        statusColor = "#16a34a";
+                        modeText = approved.mode || "-";
+                        amtText = "₹" + Number(approved.amount || 0).toLocaleString("en-IN");
+                        totalPaid += Number(approved.amount || 0);
+                        paidCount++;
+                    } else if (pending) {
+                        statusText = "PENDING ⏳";
+                        statusColor = "#d97706";
+                        modeText = pending.mode || "-";
+                        amtText = "₹" + Number(pending.amount || 0).toLocaleString("en-IN");
+                        pendingCount++;
+                    } else {
+                        unpaidCount++;
+                    }
+
+                    return `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${m.name}</strong></td>
+                            <td>${m.phone}</td>
+                            <td>${dayFilter === "All" ? "Club Contribution" : dayFilter}</td>
+                            <td>${modeText}</td>
+                            <td style="color:${statusColor}; font-weight:700;">${statusText}</td>
+                            <td>${amtText}</td>
+                        </tr>
+                    `;
+                });
+
+                if (titleEl) titleEl.textContent = `MKYC SAKENI - MASTER REPORT (${dayFilter === "All" ? "ALL" : dayFilter})`;
+                dateEl.textContent = `${today} | Paid: ${paidCount} | Pending: ${pendingCount} | Unpaid: ${unpaidCount}`;
+                rowsHtml = combinedRows.join("") || `<tr><td colspan="7" style="text-align:center;">No members found.</td></tr>`;
+                totalEl.textContent = `₹${totalPaid.toLocaleString("en-IN")} (Paid: ${paidCount}, Pending: ${pendingCount}, Unpaid: ${unpaidCount})`;
+            } else if (printType === "Unpaid") {
+                const paidPhones = new Set(dayPayments.filter(p => p.status === "Approved").map(p => p.phone));
+                const unpaidMembers = db.memberDirectory.filter(m => !paidPhones.has(m.phone));
+
+                if (titleEl) titleEl.textContent = `MKYC SAKENI - UNPAID MEMBERS LIST (${dayFilter === "All" ? "ALL" : dayFilter})`;
+                dateEl.textContent = `${today} | Total Unpaid: ${unpaidMembers.length}`;
+
+                rowsHtml = unpaidMembers.length ? unpaidMembers.map((m, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${m.name}</strong></td>
+                        <td>${m.phone}</td>
+                        <td>${dayFilter === "All" ? "Pending Contribution" : dayFilter}</td>
+                        <td>-</td>
+                        <td style="color:#dc2626; font-weight:700;">UNPAID</td>
+                        <td>-</td>
+                    </tr>
+                `).join("") : `<tr><td colspan="7" style="text-align:center;">🎉 All members have paid!</td></tr>`;
+
+                totalEl.textContent = `${unpaidMembers.length} Member(s) Pending`;
+            } else {
+                const filtered = dayPayments.filter(p => printType === "All" || p.status === printType);
+                const labelMap = { All: "ALL PAYMENTS", Approved: "PAID MEMBERS", Pending: "PENDING PAYMENTS" };
+                if (titleEl) titleEl.textContent = `MKYC SAKENI - ${labelMap[printType] || "PAYMENT LIST"} (${dayFilter === "All" ? "ALL" : dayFilter})`;
+                dateEl.textContent = `${today} | Entries: ${filtered.length}`;
+
+                rowsHtml = filtered.length ? filtered.map((p, i) => {
+                    if (p.status === "Approved") totalPaid += Number(p.amount || 0);
+                    return `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${p.name}</td>
+                            <td>${p.phone}</td>
+                            <td>${p.purpose || "-"}</td>
+                            <td>${p.mode || "-"}</td>
+                            <td>${p.status}</td>
+                            <td>₹${Number(p.amount || 0).toLocaleString("en-IN")}</td>
+                        </tr>
+                    `;
+                }).join("") : `<tr><td colspan="7" style="text-align:center;">No records found for this filter.</td></tr>`;
+
+                totalEl.textContent = "₹" + totalPaid.toLocaleString("en-IN");
+            }
+
+            bodyEl.innerHTML = rowsHtml;
+
+            const wasDark = document.body.classList.contains("dark-mode");
+            if (wasDark) document.body.classList.remove("dark-mode");
+
+            document.body.classList.add("printing-list");
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => {
+                    document.body.classList.remove("printing-list");
+                    if (wasDark) document.body.classList.add("dark-mode");
+                }, 400);
+            }, 150);
         }
+
 
         function copyUPI() {
             const upi = db.contact.upi || "khambeswariclub@upi";
